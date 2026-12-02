@@ -1,0 +1,91 @@
+package com.blank_space_api.service;
+
+import com.blank_space_api.dto.PedidoRequest;
+import com.blank_space_api.dto.PedidoResponse;
+import com.blank_space_api.exceptions.RecursoNoEncontradoException;
+import com.blank_space_api.exceptions.ReglaDeNegocioException;
+import com.blank_space_api.model.DetalleEnvio;
+import com.blank_space_api.model.EstadoPedido;
+import com.blank_space_api.model.Pedido;
+import com.blank_space_api.model.Usuario;
+import com.blank_space_api.repository.PedidoRepository;
+import com.blank_space_api.repository.UsuarioRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+@Service
+public class PedidoService {
+
+    private final PedidoRepository pedidoRepository;
+    private final UsuarioRepository usuarioRepository;
+
+    public PedidoService(PedidoRepository pedidoRepository, UsuarioRepository usuarioRepository) {
+        this.pedidoRepository = pedidoRepository;
+        this.usuarioRepository = usuarioRepository;
+    }
+
+    @Transactional
+    public PedidoResponse crear(PedidoRequest request) {
+        Usuario usuario = usuarioRepository.findById(request.idUsuario())
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "Usuario con id " + request.idUsuario() + " no encontrado"));
+
+        DetalleEnvio envio = new DetalleEnvio();
+        envio.setCiudad(request.envio().ciudad().trim());
+        envio.setTelefono(request.envio().telefono().trim());
+        envio.setBarrio(request.envio().barrio().trim());
+        envio.setDireccion(request.envio().direccion().trim());
+
+        Pedido pedido = new Pedido();
+        pedido.setUsuario(usuario);
+        pedido.setDetalleEnvio(envio);
+        pedido.setEstado(EstadoPedido.PENDIENTE);
+        pedido.setTotal(BigDecimal.ZERO);
+
+        return toResponse(pedidoRepository.save(pedido));
+    }
+
+    @Transactional(readOnly = true)
+    public PedidoResponse buscarPorId(Long id) {
+        return toResponse(obtener(id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<PedidoResponse> listarPorUsuario(Long idUsuario) {
+        return pedidoRepository.findByUsuario_IdOrderByFechaCreacionDesc(idUsuario)
+                .stream().map(this::toResponse).toList();
+    }
+
+    @Transactional
+    public PedidoResponse cambiarEstado(Long id, EstadoPedido nuevoEstado) {
+        Pedido pedido = obtener(id);
+
+        if (pedido.getEstado() == EstadoPedido.CANCELADO || pedido.getEstado() == EstadoPedido.ENTREGADO) {
+            throw new ReglaDeNegocioException(
+                    "No se puede modificar un pedido " + pedido.getEstado());
+        }
+
+        pedido.setEstado(nuevoEstado);
+        return toResponse(pedido);
+    }
+
+    private Pedido obtener(Long id) {
+        return pedidoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Pedido con id " + id + " no encontrado"));
+    }
+
+    private PedidoResponse toResponse(Pedido p) {
+        DetalleEnvio e = p.getDetalleEnvio();
+        return new PedidoResponse(
+                p.getId(),
+                p.getFechaCreacion(),
+                p.getEstado(),
+                p.getTotal(),
+                p.getUsuario().getId(),
+                p.getUsuario().getNombreCompleto(),
+                new PedidoResponse.EnvioResponse(e.getCiudad(), e.getTelefono(), e.getBarrio(), e.getDireccion()));
+    }
+}
