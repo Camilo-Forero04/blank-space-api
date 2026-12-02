@@ -9,9 +9,13 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -21,6 +25,8 @@ import java.util.stream.Collectors;
 public class ManejadorDeErrores {
 
     private static final Logger log = LoggerFactory.getLogger(ManejadorDeErrores.class);
+
+    // ---------- excepciones propias ----------
 
     @ExceptionHandler(RecursoNoEncontradoException.class)
     public ResponseEntity<ErrorResponse> noEncontrado(RecursoNoEncontradoException ex,
@@ -39,6 +45,14 @@ public class ManejadorDeErrores {
                                                       HttpServletRequest request) {
         return construir(HttpStatus.UNAUTHORIZED, ex.getMessage(), request);
     }
+
+    @ExceptionHandler(ReglaDeNegocioException.class)
+    public ResponseEntity<ErrorResponse> reglaDeNegocio(ReglaDeNegocioException ex,
+                                                        HttpServletRequest request) {
+        return construir(HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    // ---------- validaciones ----------
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> validacion(MethodArgumentNotValidException ex,
@@ -61,11 +75,43 @@ public class ManejadorDeErrores {
         return construir(HttpStatus.BAD_REQUEST, mensaje, request);
     }
 
+    // ---------- errores de la peticion---------
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> jsonInvalido(HttpMessageNotReadableException ex,
                                                       HttpServletRequest request) {
         return construir(HttpStatus.BAD_REQUEST, "El cuerpo de la petición no es válido", request);
     }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> metodoNoPermitido(HttpRequestMethodNotSupportedException ex,
+                                                           HttpServletRequest request) {
+        return construir(HttpStatus.METHOD_NOT_ALLOWED,
+                "El método " + ex.getMethod() + " no está permitido en esta ruta", request);
+    }
+
+    // Ruta que no existe
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> rutaNoEncontrada(NoResourceFoundException ex,
+                                                          HttpServletRequest request) {
+        return construir(HttpStatus.NOT_FOUND, "La ruta solicitada no existe", request);
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> tipoNoSoportado(HttpMediaTypeNotSupportedException ex,
+                                                         HttpServletRequest request) {
+        return construir(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                "Tipo de contenido no soportado. Usa application/json", request);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> tipoIncorrecto(MethodArgumentTypeMismatchException ex,
+                                                        HttpServletRequest request) {
+        return construir(HttpStatus.BAD_REQUEST,
+                "El valor del parámetro '" + ex.getName() + "' no es válido", request);
+    }
+
+    // ---------- Base de datos ----------
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> integridad(DataIntegrityViolationException ex,
@@ -73,6 +119,8 @@ public class ManejadorDeErrores {
         log.error("Error de integridad en la base de datos", ex);
         return construir(HttpStatus.CONFLICT, "Los datos violan una restricción de la base de datos", request);
     }
+
+    // -------- solo errores inesperados ----------
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> general(Exception ex, HttpServletRequest request) {

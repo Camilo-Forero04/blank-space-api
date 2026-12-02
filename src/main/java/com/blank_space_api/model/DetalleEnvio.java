@@ -6,9 +6,10 @@ import java.util.ArrayList;
 @Entity
 @Table(name = "detalle_envio")
 public class DetalleEnvio {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-
+    @Column(name = "id_detalle_envio")
     private Long id;
     private String ciudad;
     private String telefono;
