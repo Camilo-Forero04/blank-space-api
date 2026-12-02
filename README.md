@@ -5,8 +5,9 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 17" />
   <img src="https://img.shields.io/badge/Spring_Boot-4.2.0-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot 4.2.0" />
+  <img src="https://img.shields.io/badge/Spring_Security-Enabled-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white" alt="Spring Security" />
   <img src="https://img.shields.io/badge/PostgreSQL-Database-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
-  <img src="https://img.shields.io/badge/Swagger-2.4.46-85EA2D?style=for-the-badge&logo=swagger&logoColor=black" alt="Swagger 2.4.46" />
+  <img src="https://img.shields.io/badge/Springdoc_OpenAPI-3.0.3-85EA2D?style=for-the-badge&logo=swagger&logoColor=black" alt="Springdoc OpenAPI 3.0.3" />
   <img src="https://img.shields.io/badge/Maven-3.10.2-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white" alt="Maven 3.10.2" />
 </p>
 
@@ -32,8 +33,9 @@
 | **Web REST** | `spring-boot-starter-webmvc` | Gestionada por Spring Boot |
 | **Persistencia / ORM** | `spring-boot-starter-data-jpa` (Hibernate / Jakarta JPA) | Gestionada por Spring Boot |
 | **Validación** | `spring-boot-starter-validation` (Jakarta Bean Validation) | Gestionada por Spring Boot |
+| **Seguridad** | `spring-boot-starter-security` (BCrypt + `SecurityFilterChain`) | Gestionada por Spring Boot |
 | **Base de Datos** | PostgreSQL (`org.postgresql:postgresql`) | `runtime` |
-| **Documentación API** | Swagger (`io.swagger:swagger-codegen-maven-plugin`) | `2.4.46` |
+| **Documentación API** | Springdoc OpenAPI / Swagger UI (`org.springdoc:springdoc-openapi-starter-webmvc-ui`) | `3.0.3` |
 | **Testing** | `spring-boot-starter-webmvc-test`, `spring-boot-starter-data-jpa-test`, `spring-boot-starter-validation-test` | `test` |
 | **Gestión de Build** | Maven Wrapper (`./mvnw`) | Maven `3.10.2` (Wrapper `3.3.4`) |
 
@@ -51,37 +53,65 @@ blank-space-api/
     ├── main/
     │   ├── java/com/blank_space_api/
     │   │   ├── BlankSpaceApiApplication.java   # Punto de entrada de la aplicación Spring Boot
+    │   │   ├── config/                         # Configuración de seguridad y carga inicial de datos
+    │   │   │   ├── Data.java                   # CommandLineRunner que inicializa los roles ADMIN y CLIENTE
+    │   │   │   └── SecurityConfig.java         # BCryptPasswordEncoder y SecurityFilterChain
     │   │   ├── controller/                     # Controladores REST (endpoints HTTP y validación @Valid)
+    │   │   │   ├── CategoriaDisenioController.java
     │   │   │   ├── ColorController.java
     │   │   │   ├── DetalleEnvioController.java
+    │   │   │   ├── DisenioController.java
+    │   │   │   ├── ImagenProductoController.java
     │   │   │   ├── TallaController.java
-    │   │   │   └── UsuarioController.java      # En construcción
-    │   │   ├── dto/                            # Java Records para contratos JSON (Request, Response, Error)
+    │   │   │   └── UsuarioController.java
+    │   │   ├── dto/                            # DTOs para contratos JSON (Request, Response, Error)
+    │   │   │   ├── CategoriaDisenioRequest.java
+    │   │   │   ├── CategoriaDisenioResponse.java
     │   │   │   ├── ColorRequest.java
     │   │   │   ├── ColorResponse.java
     │   │   │   ├── DetalleEnvioRequest.java
     │   │   │   ├── DetalleEnvioResponse.java
+    │   │   │   ├── DisenioRequest.java
+    │   │   │   ├── DisenioResponse.java
     │   │   │   ├── ErrorResponse.java
+    │   │   │   ├── ImagenProductoRequest.java
+    │   │   │   ├── ImagenProductoResponse.java
+    │   │   │   ├── LoginRequest.java
+    │   │   │   ├── RegistroRequest.java
     │   │   │   ├── TallaRequest.java
     │   │   │   ├── TallaResponse.java
-    │   │   │   └── UsuarioResponse.java        # En construcción
-    │   │   ├── exceptions/                     # Manejo centralizado de excepciones (@RestControllerAdvice)
-    │   │   │   └── ManejadorDeErrores.java     # Estructura base preparada
+    │   │   │   └── UsuarioResponse.java
+    │   │   ├── exceptions/                     # Excepciones de dominio y manejo centralizado (@RestControllerAdvice)
+    │   │   │   ├── ManejadorDeErrores.java
+    │   │   │   ├── NoAutorizadaException.java
+    │   │   │   ├── RecursoDuplicadoException.java
+    │   │   │   └── RecursoNoEncontradoException.java
     │   │   ├── model/                          # Entidades JPA mapeadas a tablas de PostgreSQL
+    │   │   │   ├── CategoriaDisenio.java
     │   │   │   ├── Color.java
     │   │   │   ├── DetalleEnvio.java
+    │   │   │   ├── Disenio.java
+    │   │   │   ├── ImagenProducto.java
+    │   │   │   ├── Rol.java
     │   │   │   ├── Talla.java
-    │   │   │   └── Usuario.java                # En construcción
+    │   │   │   └── Usuario.java
     │   │   ├── repository/                     # Interfaces Spring Data JPA para acceso a datos
+    │   │   │   ├── CategoriaDisenioRepository.java
     │   │   │   ├── ColorRepository.java
     │   │   │   ├── DetalleEnvioRepository.java
+    │   │   │   ├── DisenioRepository.java
+    │   │   │   ├── ImagenProductoRepository.java
+    │   │   │   ├── RolRepository.java
     │   │   │   ├── TallaRepository.java
-    │   │   │   └── UsuarioRepository.java      # En construcción
+    │   │   │   └── UsuarioRepository.java
     │   │   └── service/                        # Lógica de negocio, reglas de unicidad y mapeo DTO ↔ Entidad
+    │   │       ├── CategoriaDisenioService.java
     │   │       ├── ColorService.java
     │   │       ├── DetalleEnvioService.java
+    │   │       ├── DisenioService.java
+    │   │       ├── ImagenProductoService.java
     │   │       ├── TallaService.java
-    │   │       └── UsuarioService.java         # En construcción
+    │   │       └── UsuarioService.java
     │   └── resources/
     │       └── application.properties          # Configuración de Spring, JPA y variables de entorno
     └── test/
@@ -202,17 +232,17 @@ erDiagram
 
 | Tabla / Entidad | Estado actual | Notas |
 | :--- | :--- | :--- |
+| `Rol` | Implementada | Entidad JPA (`rol`), `RolRepository` y precarga automática de roles `ADMIN` y `CLIENTE` mediante `Data`. |
+| `Usuario` | Implementada | Entidad JPA (`usuario`), repositorio, servicio con cifrado BCrypt, DTOs y controlador (`/api/usuarios`). |
 | `Color` | Implementada | Entidad JPA, repositorio, servicio, DTOs y controlador CRUD completo (`/api/colores`). |
 | `Talla` | Implementada | Entidad JPA, repositorio, servicio, DTOs y controlador CRUD completo (`/api/tallas`). |
+| `imagen_producto` | Implementada | Entidad JPA (`imagen_producto`), repositorio, servicio, DTOs y controlador CRUD completo (`/api/imagenes-producto`). |
+| `Categoria_disenio` | Implementada | Entidad JPA (`categorias_disenio`), repositorio, servicio, DTOs y controlador CRUD completo (`/api/categorias-diseño`). |
+| `Disenio` | Implementada parcialmente | Entidad JPA, repositorio, servicio, DTOs y controlador con `GET`, `GET /{id}` y `POST` (`/api/diseños`). |
 | `detalle_envio` | Implementada | Entidad JPA, repositorio, servicio, DTOs y controlador CRUD completo (`/api/detalleenvio`). |
-| `Usuario` | En construcción | Clases creadas (`Usuario`, `UsuarioRepository`, `UsuarioService`, `UsuarioController`, `UsuarioResponse`) pendientes de implementación. |
-| `Rol` | Pendiente | Definida en el MER. |
 | `Categoria_prenda` | Pendiente | Definida en el MER. |
 | `Producto` | Pendiente | Definida en el MER. |
-| `imagen_producto` | Pendiente | Definida en el MER. |
 | `Producto_variante` | Pendiente | Definida en el MER. |
-| `Categoria_disenio` | Pendiente | Definida en el MER. |
-| `Disenio` | Pendiente | Definida en el MER. |
 | `Pedido` | Pendiente | Definida en el MER. |
 | `detalle_pedido` | Pendiente | Definida en el MER. |
 
@@ -253,7 +283,7 @@ DB_USERNAME=tu_usuario_postgres
 DB_PASSWORD=tu_contrasena_postgres
 ```
 
-> **Nota:** Hibernate está configurado con `spring.jpa.hibernate.ddl-auto=update`, por lo que creará y actualizará automáticamente las tablas de las entidades implementadas al iniciar el servidor.
+> **Nota:** Hibernate está configurado con `spring.jpa.hibernate.ddl-auto=update`, por lo que creará y actualizará automáticamente las tablas de las entidades implementadas al iniciar el servidor. Además, `Data` (`CommandLineRunner`) inserta automáticamente los roles `ADMIN` y `CLIENTE` si aún no existen en la base de datos.
 
 ### 4. Levantar el servidor
 
@@ -271,11 +301,56 @@ En **Windows (PowerShell / CMD)**:
 
 La API quedará disponible por defecto en `http://localhost:8080`.
 
+- **Swagger UI:** `http://localhost:8080/swagger-ui/index.html`
+- **Especificación OpenAPI (JSON):** `http://localhost:8080/v3/api-docs`
+
 ---
 
 ## Endpoints Disponibles
 
-A continuación se documentan únicamente los endpoints actualmente expuestos por los controladores implementados en el repositorio (`ColorController`, `TallaController` y `DetalleEnvioController`).
+A continuación se documentan los endpoints expuestos por los controladores implementados en el repositorio (`UsuarioController`, `ColorController`, `TallaController`, `ImagenProductoController`, `CategoriaDisenioController`, `DisenioController` y `DetalleEnvioController`).
+
+### Usuarios — `/api/usuarios`
+
+| Método | Ruta | Descripción | Respuesta esperada |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/usuarios/registro` | Registra un nuevo usuario con rol `CLIENTE` y contraseña cifrada con BCrypt (valida unicidad de correo). | `201 Created` / `400 Bad Request` / `409 Conflict` |
+| `POST` | `/api/usuarios/login` | Valida correo y contraseña de un usuario registrado. | `200 OK` / `400 Bad Request` / `401 Unauthorized` |
+| `GET` | `/api/usuarios` | Lista todos los usuarios registrados. | `200 OK` (`List<UsuarioResponse>`) |
+| `GET` | `/api/usuarios/{id}` | Obtiene un usuario por su ID. | `200 OK` / `404 Not Found` |
+| `DELETE` | `/api/usuarios/{id}` | Elimina un usuario por su ID. | `204 No Content` / `404 Not Found` |
+
+**Ejemplo de payload (`POST /api/usuarios/registro` — `RegistroRequest`):**
+
+```json
+{
+  "nombreCompleto": "Laura Gómez",
+  "correo": "laura@example.com",
+  "contrasena": "Password123"
+}
+```
+
+**Ejemplo de payload (`POST /api/usuarios/login` — `LoginRequest`):**
+
+```json
+{
+  "correo": "laura@example.com",
+  "contrasena": "Password123"
+}
+```
+
+**Ejemplo de respuesta (`UsuarioResponse`):**
+
+```json
+{
+  "id": 1,
+  "nombreCompleto": "Laura Gómez",
+  "correo": "laura@example.com",
+  "rol": "CLIENTE"
+}
+```
+
+---
 
 ### Colores — `/api/colores`
 
@@ -335,6 +410,100 @@ A continuación se documentan únicamente los endpoints actualmente expuestos po
 
 ---
 
+### Imágenes de Producto — `/api/imagenes-producto`
+
+| Método | Ruta | Descripción | Respuesta esperada |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/imagenes-producto` | Lista todas las imágenes de producto registradas. | `200 OK` (`List<ImagenProductoResponse>`) |
+| `GET` | `/api/imagenes-producto/{id}` | Obtiene una imagen de producto por su ID. | `200 OK` / `404 Not Found` |
+| `POST` | `/api/imagenes-producto` | Registra una nueva URL o ruta de imagen (máx. 500 caracteres). | `201 Created` / `400 Bad Request` |
+| `PUT` | `/api/imagenes-producto/{id}` | Actualiza la URL o ruta de una imagen existente. | `200 OK` / `400 Bad Request` / `404 Not Found` |
+| `DELETE` | `/api/imagenes-producto/{id}` | Elimina una imagen de producto por su ID. | `204 No Content` / `404 Not Found` |
+
+**Ejemplo de payload (`POST` / `PUT` — `ImagenProductoRequest`):**
+
+```json
+{
+  "imagenUrl": "https://cdn.blankspace.com/prendas/camiseta-negra.jpg"
+}
+```
+
+**Ejemplo de respuesta (`ImagenProductoResponse`):**
+
+```json
+{
+  "id": 1,
+  "imagenUrl": "https://cdn.blankspace.com/prendas/camiseta-negra.jpg"
+}
+```
+
+---
+
+### Categorías de Diseño — `/api/categorias-diseño`
+
+| Método | Ruta | Descripción | Respuesta esperada |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/categorias-diseño` | Lista todas las categorías de diseño y las imágenes de sus diseños asociados. | `200 OK` (`List<CategoriaDisenioResponse>`) |
+| `GET` | `/api/categorias-diseño/{id}` | Obtiene una categoría de diseño por su ID. | `200 OK` / `404 Not Found` |
+| `POST` | `/api/categorias-diseño` | Crea una nueva categoría de diseño. | `201 Created` / `400 Bad Request` |
+| `PUT` | `/api/categorias-diseño/{id}` | Actualiza el nombre de una categoría de diseño existente. | `200 OK` / `400 Bad Request` / `404 Not Found` |
+| `DELETE` | `/api/categorias-diseño/{id}` | Elimina una categoría de diseño por su ID. | `204 No Content` / `404 Not Found` |
+
+**Ejemplo de payload (`POST` / `PUT` — `CategoriaDisenioRequest`):**
+
+```json
+{
+  "nombre": "Estampado"
+}
+```
+
+**Ejemplo de respuesta (`CategoriaDisenioResponse`):**
+
+```json
+{
+  "id": 1,
+  "nombre": "Estampado",
+  "disenios": [
+    "https://cdn.blankspace.com/disenios/estrella.png"
+  ]
+}
+```
+
+---
+
+### Diseños — `/api/diseños`
+
+| Método | Ruta | Descripción | Respuesta esperada |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/diseños` | Lista todos los diseños registrados. | `200 OK` (`List<DisenioResponse>`) |
+| `GET` | `/api/diseños/{id}` | Obtiene un diseño por su ID. | `200 OK` / `404 Not Found` |
+| `POST` | `/api/diseños` | Crea un nuevo diseño asociado a una categoría existente. | `201 Created` / `400 Bad Request` |
+
+> **Nota:** Si la categoría asociada se llama `"Estampado"`, la entidad `Disenio` asigna automáticamente `precio_adicional = 10000`; si se llama `"Bordado"`, asigna `25000`.
+
+**Ejemplo de payload (`POST` — `DisenioRequest`):**
+
+```json
+{
+  "imagen": "https://cdn.blankspace.com/disenios/estrella.png",
+  "precio_adicional": 10000,
+  "categoriaDisenioId": 1
+}
+```
+
+**Ejemplo de respuesta (`DisenioResponse`):**
+
+```json
+{
+  "id": 1,
+  "imagen": "https://cdn.blankspace.com/disenios/estrella.png",
+  "precio_adicional": 10000,
+  "categoriaDisenio": "Estampado"
+}
+```
+
+---
+
 ### Detalles de Envío — `/api/detalleenvio`
 
 | Método | Ruta | Descripción | Respuesta esperada |
@@ -372,10 +541,11 @@ A continuación se documentan únicamente los endpoints actualmente expuestos po
 
 ## Convenciones de Código
 
-- **Java Records para DTOs:** Todas las estructuras de entrada (`*Request`), salida (`*Response`) y error (`ErrorResponse`) se definen como `record`s inmutables de Java 17.
+- **DTOs explícitos (`record` y clases estándar):** La mayoría de los contratos de entrada (`*Request`), salida (`*Response`) y error (`ErrorResponse`) se definen como `record`s inmutables de Java 17; los DTOs del módulo de usuarios (`RegistroRequest`, `LoginRequest` y `UsuarioResponse`) están implementados como clases Java estándar.
 - **Mapeo explícito `aEntidad()` y `desde()`:**
-  - Los DTOs de entrada exponen el método de instancia `aEntidad()` para construir la entidad JPA correspondiente (normalizando cadenas con `.trim()` cuando aplica).
+  - Los DTOs de entrada de catálogo y diseño exponen el método de instancia `aEntidad()` para construir la entidad JPA correspondiente (normalizando cadenas con `.trim()` cuando aplica).
   - Los DTOs de salida exponen el método de fábrica estático `desde(Entidad)` para convertir entidades a respuestas JSON sin librerías de mapeo externas.
 - **Sin Lombok:** El proyecto prescinde intencionalmente de Lombok. Las entidades JPA definen sus constructores, *getters* y *setters* en Java estándar, y los controladores y servicios emplean inyección de dependencias explícita por constructor.
-- **Validación declarativa:** Se utiliza Jakarta Bean Validation (`@Valid`, `@NotBlank`, `@Size`) directamente en los `record`s de entrada y entidades.
-- **Manejo de errores HTTP:** Los servicios lanzan `ResponseStatusException` con el código HTTP correspondiente (`404 NOT_FOUND` cuando no se encuentra un recurso y `409 CONFLICT` ante duplicados). Además, el proyecto cuenta con la estructura base de `ManejadorDeErrores` (`@RestControllerAdvice`) y `ErrorResponse` para centralizar el formato de respuestas de error.
+- **Validación declarativa:** Se utiliza Jakarta Bean Validation (`@Valid`, `@NotBlank`, `@NotNull`, `@Email`, `@Size`) directamente en los DTOs de entrada y entidades.
+- **Seguridad:** `SecurityConfig` provee un bean `BCryptPasswordEncoder` (usado para cifrar contraseñas de usuarios) y configura `SecurityFilterChain` con CSRF deshabilitado y todas las rutas permitidas (`permitAll()`) mientras se completa el desarrollo de la autenticación.
+- **Manejo de errores HTTP:** `ManejadorDeErrores` (`@RestControllerAdvice`) centraliza respuestas estructuradas mediante `ErrorResponse` para excepciones de dominio (`RecursoNoEncontradoException` → `404`, `RecursoDuplicadoException` → `409`, `NoAutorizadaException` → `401`), errores de validación (`400` con mapa `campos`), JSON inválido (`400`), violaciones de integridad (`409`) y errores no controlados (`500`). Los servicios de `Color`, `Talla` e `ImagenProducto` lanzan `ResponseStatusException`.
