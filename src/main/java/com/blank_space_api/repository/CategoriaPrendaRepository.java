@@ -5,6 +5,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface CategoriaPrendaRepository extends JpaRepository<CategoriaPrenda, Integer> {
+public interface CategoriaPrendaRepository extends JpaRepository<CategoriaPrenda, Long> {
     boolean existsByNombreIgnoreCase(String nombre);
 }

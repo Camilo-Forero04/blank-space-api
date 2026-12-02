@@ -6,7 +6,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface ProductoRepository extends JpaRepository<Producto, Integer> {
-    List<Producto> findByCategoriaIdCategoriaPrenda(Integer idCategoriaPrenda);
-    boolean existsByCategoriaIdCategoriaPrenda(Integer idCategoriaPrenda);
+public interface ProductoRepository extends JpaRepository<Producto, Long> {
+    List<Producto> findByCategoriaIdCategoriaPrenda(Long idCategoriaPrenda);
+    boolean existsByCategoriaIdCategoriaPrenda(Long idCategoriaPrenda);
 }

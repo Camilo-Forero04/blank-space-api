@@ -1,96 +1,77 @@
 package com.blank_space_api.service;
 
-import com.blank_space_api.dto.ProductoDTO;
+import com.blank_space_api.dto.ProductoRequest;
+import com.blank_space_api.dto.ProductoResponse;
+import com.blank_space_api.exceptions.RecursoNoEncontradoException;
 import com.blank_space_api.model.CategoriaPrenda;
 import com.blank_space_api.model.Producto;
 import com.blank_space_api.repository.CategoriaPrendaRepository;
 import com.blank_space_api.repository.ProductoRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 public class ProductoService {
 
     private final ProductoRepository productoRepository;
     private final CategoriaPrendaRepository categoriaRepository;
 
-    public List<ProductoDTO> listarTodos() {
-        return productoRepository.findAll().stream()
-                .map(this::convertirADTO)
-                .collect(Collectors.toList());
+    public ProductoService(ProductoRepository productoRepository, CategoriaPrendaRepository categoriaRepository) {
+        this.productoRepository = productoRepository;
+        this.categoriaRepository = categoriaRepository;
     }
 
-    public ProductoDTO obtenerPorId(Integer id) {
+    public List<ProductoResponse> listarTodos() {
+        return productoRepository.findAll()
+                .stream()
+                .map(ProductoResponse::desde)
+                .toList();
+    }
+
+    public ProductoResponse obtenerPorId(Long id) {
         Producto producto = productoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Producto no encontrado con id: " + id));
-        return convertirADTO(producto);
+                .orElseThrow(() -> new RecursoNoEncontradoException("Producto no encontrado con id: " + id));
+        return ProductoResponse.desde(producto);
     }
 
-    public List<ProductoDTO> listarPorCategoria(Integer idCategoria) {
-        return productoRepository.findByCategoriaIdCategoriaPrenda(idCategoria).stream()
-                .map(this::convertirADTO)
-                .collect(Collectors.toList());
+    public List<ProductoResponse> listarPorCategoria(Long idCategoria) {
+        return productoRepository.findByCategoriaIdCategoriaPrenda(idCategoria)
+                .stream()
+                .map(ProductoResponse::desde)
+                .toList();
     }
 
-    public ProductoDTO crear(ProductoDTO dto) {
-        validarDatosProducto(dto);
-        CategoriaPrenda categoria = categoriaRepository.findById(dto.getIdCategoria())
-                .orElseThrow(() -> new RuntimeException("Categoría no encontrada con id: " + dto.getIdCategoria()));
+    public ProductoResponse crear(ProductoRequest datos) {
+        CategoriaPrenda categoria = categoriaRepository.findById(datos.idCategoria())
+                .orElseThrow(() -> new RecursoNoEncontradoException("Categoría no encontrada con id: " + datos.idCategoria()));
 
-        Producto producto = new Producto();
-        producto.setNombre(dto.getNombre().trim());
-        producto.setPrecio(dto.getPrecio());
+        Producto nuevo = datos.aEntidad(categoria);
+        nuevo.setIdProducto(null);
+
+        Producto guardado = productoRepository.save(nuevo);
+        return ProductoResponse.desde(guardado);
+    }
+
+    public ProductoResponse actualizar(Long id, ProductoRequest datos) {
+        Producto producto = productoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Producto no encontrado con id: " + id));
+
+        CategoriaPrenda categoria = categoriaRepository.findById(datos.idCategoria())
+                .orElseThrow(() -> new RecursoNoEncontradoException("Categoría no encontrada con id: " + datos.idCategoria()));
+
+        producto.setNombre(datos.nombre().trim());
+        producto.setPrecio(datos.precio());
         producto.setCategoria(categoria);
 
-        return convertirADTO(productoRepository.save(producto));
+        Producto actualizado = productoRepository.save(producto);
+        return ProductoResponse.desde(actualizado);
     }
 
-    public ProductoDTO actualizar(Integer id, ProductoDTO dto) {
-        validarDatosProducto(dto);
-        Producto producto = productoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Producto no encontrado con id: " + id));
-        CategoriaPrenda categoria = categoriaRepository.findById(dto.getIdCategoria())
-                .orElseThrow(() -> new RuntimeException("Categoría no encontrada con id: " + dto.getIdCategoria()));
-
-        producto.setNombre(dto.getNombre().trim());
-        producto.setPrecio(dto.getPrecio());
-        producto.setCategoria(categoria);
-
-        return convertirADTO(productoRepository.save(producto));
-    }
-
-    public void eliminar(Integer id) {
+    public void eliminar(Long id) {
         if (!productoRepository.existsById(id)) {
-            throw new RuntimeException("Producto no encontrado con id: " + id);
+            throw new RecursoNoEncontradoException("Producto no encontrado con id: " + id);
         }
         productoRepository.deleteById(id);
     }
-
-    private void validarDatosProducto(ProductoDTO dto) {
-        if (dto.getNombre() == null || dto.getNombre().isBlank()) {
-            throw new IllegalArgumentException("El nombre del producto es obligatorio");
-        }
-        if (dto.getPrecio() == null || dto.getPrecio().compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalArgumentException("El precio del producto debe ser mayor o igual a 0");
-        }
-        if (dto.getIdCategoria() == null) {
-            throw new IllegalArgumentException("El idCategoria es obligatorio");
-        }
-    }
-
-    private ProductoDTO convertirADTO(Producto entidad) {
-        ProductoDTO dto = new ProductoDTO();
-        dto.setIdProducto(entidad.getIdProducto());
-        dto.setNombre(entidad.getNombre());
-        dto.setPrecio(entidad.getPrecio());
-        dto.setIdCategoria(entidad.getCategoria().getIdCategoriaPrenda());
-        dto.setNombreCategoria(entidad.getCategoria().getNombre());
-        return dto;
-    }
 }
-
