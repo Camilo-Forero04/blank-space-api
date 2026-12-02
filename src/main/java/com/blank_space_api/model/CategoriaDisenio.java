@@ -13,7 +13,7 @@ public class CategoriaDisenio {
     private Long id;
     private String nombre;
 
-    @OneToMany(mappedBy = "categoria_diseño")
+    @OneToMany(mappedBy = "categoriaDisenio")
     private List<Disenio> disenios = new ArrayList<>();
 
     public CategoriaDisenio() {
