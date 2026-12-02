@@ -25,37 +25,20 @@ public class DisenioService {
         return disenioRepository.findAll();
     }
 
-    public Optional<Disenio> buscarPorId(Long id) {
-        return disenioRepository.findById(id);
+    public Disenio buscarPorId(Long id) {
+        Optional<Disenio> encontrado = disenioRepository.findById(id);
+        if (encontrado.isEmpty()) {
+            throw new RecursoNoEncontradoException("No existe el diseño con id " + id);
+        }
+        return encontrado.get();
     }
 
-    public Optional<Disenio> crear(DisenioRequest request) {
+    public Disenio crear(DisenioRequest request) {
         Optional<CategoriaDisenio> categoria_disenio = categoriaDisenioRepository.findById(request.categoriaDisenioId());
         if (categoria_disenio.isEmpty()) {
-            return Optional.empty();
+            throw new ReglaDeNegocioException("No existe la categoria de diseño con id " + request.categoriaDisenioId());
         }
         Disenio nuevo = request.aEntidad(categoria_disenio.get());
-        return Optional.of(disenioRepository.save(nuevo));
-    }
-
-    public Optional<Disenio> actualizar(Long id, DisenioRequest request) {
-        Optional<Disenio> encontrado = disenioRepository.findById(id);
-        Optional<CategoriaDisenio> categoriaDisenio = categoriaDisenioRepository.findById(request.categoriaDisenioId());
-        if (encontrado.isEmpty() || categoriaDisenio.isEmpty()) {
-            return Optional.empty();
-        }
-        Disenio disenio = encontrado.get();
-        disenio.setImagen(request.imagen());
-        disenio.setPrecio_adicional(request.precio_adicional());
-        disenio.setCategoriaDisenio(categoriaDisenio.get());
-        return Optional.of(disenioRepository.save(disenio));
-    }
-
-    public boolean eliminar(Long id) {
-        if (!disenioRepository.existsById(id)) {
-            return false;
-        }
-        disenioRepository.deleteById(id);
-        return true;
+        return disenioRepository.save(nuevo);
     }
 }
