@@ -13,7 +13,7 @@ public class Disenio {
     private int precio_adicional;
 
     @ManyToOne
-    @JoinColumn(name = "categoria_diseño_id")
+    @JoinColumn(name = "categoria_disenio_id")
     private CategoriaDisenio categoriaDisenio;
 
     public Disenio() {

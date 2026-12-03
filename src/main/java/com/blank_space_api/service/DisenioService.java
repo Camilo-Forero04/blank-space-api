@@ -1,6 +1,8 @@
 package com.blank_space_api.service;
 
 import com.blank_space_api.dto.DisenioRequest;
+import com.blank_space_api.exceptions.RecursoNoEncontradoException;
+import com.blank_space_api.exceptions.ReglaDeNegocioException;
 import com.blank_space_api.model.CategoriaDisenio;
 import com.blank_space_api.model.Disenio;
 import com.blank_space_api.repository.CategoriaDisenioRepository;
