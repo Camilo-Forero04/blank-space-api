@@ -58,25 +58,41 @@ blank-space-api/
     │   │   │   └── SecurityConfig.java         # BCryptPasswordEncoder y SecurityFilterChain
     │   │   ├── controller/                     # Controladores REST (endpoints HTTP y validación @Valid)
     │   │   │   ├── CategoriaDisenioController.java
+    │   │   │   ├── CategoriaPrendaController.java
     │   │   │   ├── ColorController.java
     │   │   │   ├── DetalleEnvioController.java
+    │   │   │   ├── DetallePedidoController.java
     │   │   │   ├── DisenioController.java
     │   │   │   ├── ImagenProductoController.java
+    │   │   │   ├── PedidoController.java
+    │   │   │   ├── ProductoController.java
+    │   │   │   ├── ProductoVarianteController.java
     │   │   │   ├── TallaController.java
     │   │   │   └── UsuarioController.java
     │   │   ├── dto/                            # DTOs para contratos JSON (Request, Response, Error)
+    │   │   │   ├── CambiarEstadoRequest.java
     │   │   │   ├── CategoriaDisenioRequest.java
     │   │   │   ├── CategoriaDisenioResponse.java
+    │   │   │   ├── CategoriaPrendaRequest.java
+    │   │   │   ├── CategoriaPrendaResponse.java
     │   │   │   ├── ColorRequest.java
     │   │   │   ├── ColorResponse.java
     │   │   │   ├── DetalleEnvioRequest.java
     │   │   │   ├── DetalleEnvioResponse.java
+    │   │   │   ├── DetallePedidoRequest.java
+    │   │   │   ├── DetallePedidoResponse.java
     │   │   │   ├── DisenioRequest.java
     │   │   │   ├── DisenioResponse.java
     │   │   │   ├── ErrorResponse.java
     │   │   │   ├── ImagenProductoRequest.java
     │   │   │   ├── ImagenProductoResponse.java
     │   │   │   ├── LoginRequest.java
+    │   │   │   ├── PedidoRequest.java
+    │   │   │   ├── PedidoResponse.java
+    │   │   │   ├── ProductoRequest.java
+    │   │   │   ├── ProductoResponse.java
+    │   │   │   ├── ProductoVarianteRequest.java
+    │   │   │   ├── ProductoVarianteResponse.java
     │   │   │   ├── RegistroRequest.java
     │   │   │   ├── TallaRequest.java
     │   │   │   ├── TallaResponse.java
@@ -85,31 +101,48 @@ blank-space-api/
     │   │   │   ├── ManejadorDeErrores.java
     │   │   │   ├── NoAutorizadaException.java
     │   │   │   ├── RecursoDuplicadoException.java
-    │   │   │   └── RecursoNoEncontradoException.java
-    │   │   ├── model/                          # Entidades JPA mapeadas a tablas de PostgreSQL
+    │   │   │   ├── RecursoNoEncontradoException.java
+    │   │   │   └── ReglaDeNegocioException.java
+    │   │   ├── model/                          # Entidades JPA y enums mapeados a tablas de PostgreSQL
     │   │   │   ├── CategoriaDisenio.java
+    │   │   │   ├── CategoriaPrenda.java
     │   │   │   ├── Color.java
     │   │   │   ├── DetalleEnvio.java
+    │   │   │   ├── DetallePedido.java
     │   │   │   ├── Disenio.java
+    │   │   │   ├── EstadoPedido.java
     │   │   │   ├── ImagenProducto.java
+    │   │   │   ├── Pedido.java
+    │   │   │   ├── Producto.java
+    │   │   │   ├── ProductoVariante.java
     │   │   │   ├── Rol.java
     │   │   │   ├── Talla.java
     │   │   │   └── Usuario.java
     │   │   ├── repository/                     # Interfaces Spring Data JPA para acceso a datos
     │   │   │   ├── CategoriaDisenioRepository.java
+    │   │   │   ├── CategoriaPrendaRepository.java
     │   │   │   ├── ColorRepository.java
     │   │   │   ├── DetalleEnvioRepository.java
+    │   │   │   ├── DetallePedidoRepository.java
     │   │   │   ├── DisenioRepository.java
     │   │   │   ├── ImagenProductoRepository.java
+    │   │   │   ├── PedidoRepository.java
+    │   │   │   ├── ProductoRepository.java
+    │   │   │   ├── ProductoVarianteRepository.java
     │   │   │   ├── RolRepository.java
     │   │   │   ├── TallaRepository.java
     │   │   │   └── UsuarioRepository.java
     │   │   └── service/                        # Lógica de negocio, reglas de unicidad y mapeo DTO ↔ Entidad
     │   │       ├── CategoriaDisenioService.java
+    │   │       ├── CategoriaPrendaService.java
     │   │       ├── ColorService.java
     │   │       ├── DetalleEnvioService.java
+    │   │       ├── DetallePedidoService.java
     │   │       ├── DisenioService.java
     │   │       ├── ImagenProductoService.java
+    │   │       ├── PedidoService.java
+    │   │       ├── ProductoService.java
+    │   │       ├── ProductoVarianteService.java
     │   │       ├── TallaService.java
     │   │       └── UsuarioService.java
     │   └── resources/
@@ -240,11 +273,11 @@ erDiagram
 | `Categoria_disenio` | Implementada | Entidad JPA (`categorias_disenio`), repositorio, servicio, DTOs y controlador CRUD completo (`/api/categorias-diseño`). |
 | `Disenio` | Implementada parcialmente | Entidad JPA, repositorio, servicio, DTOs y controlador con `GET`, `GET /{id}` y `POST` (`/api/diseños`). |
 | `detalle_envio` | Implementada | Entidad JPA, repositorio, servicio, DTOs y controlador CRUD completo (`/api/detalleenvio`). |
-| `Categoria_prenda` | Pendiente | Definida en el MER. |
-| `Producto` | Pendiente | Definida en el MER. |
-| `Producto_variante` | Pendiente | Definida en el MER. |
-| `Pedido` | Pendiente | Definida en el MER. |
-| `detalle_pedido` | Pendiente | Definida en el MER. |
+| `Categoria_prenda` | Implementada | Entidad JPA (`categoria_prenda`), repositorio, servicio, DTOs y controlador CRUD completo (`/api/categorias-prenda`). |
+| `Producto` | Implementada | Entidad JPA (`producto`), repositorio, servicio, DTOs y controlador CRUD completo con filtro por categoría (`/api/productos`). |
+| `Producto_variante` | Implementada | Entidad JPA (`producto_variante`) con restricción única `(id_producto, id_color, id_talla)`, repositorio, servicio, DTOs y controlador CRUD completo (`/api/productos-variantes`). |
+| `Pedido` | Implementada parcialmente | Entidad JPA (`pedido`), enum `EstadoPedido`, repositorio, servicio, DTOs y controlador con `GET /{id}`, `GET /usuario/{idUsuario}` y `PUT /{id}/estado` (`/api/pedidos`). |
+| `detalle_pedido` | Implementada parcialmente | Entidad JPA (`DetallePedido`), repositorio, servicio, DTOs y controlador con `GET`, `GET /{id}` y `POST` (`/api/detalle_pedidos`). |
 
 ---
 
@@ -308,7 +341,7 @@ La API quedará disponible por defecto en `http://localhost:8080`.
 
 ## Endpoints Disponibles
 
-A continuación se documentan los endpoints expuestos por los controladores implementados en el repositorio (`UsuarioController`, `ColorController`, `TallaController`, `ImagenProductoController`, `CategoriaDisenioController`, `DisenioController` y `DetalleEnvioController`).
+A continuación se documentan los endpoints expuestos por los 12 controladores implementados en el repositorio (`UsuarioController`, `CategoriaPrendaController`, `ProductoController`, `ColorController`, `TallaController`, `ImagenProductoController`, `ProductoVarianteController`, `CategoriaDisenioController`, `DisenioController`, `DetalleEnvioController`, `PedidoController` y `DetallePedidoController`).
 
 ### Usuarios — `/api/usuarios`
 
@@ -347,6 +380,69 @@ A continuación se documentan los endpoints expuestos por los controladores impl
   "nombreCompleto": "Laura Gómez",
   "correo": "laura@example.com",
   "rol": "CLIENTE"
+}
+```
+
+---
+
+### Categorías de Prenda — `/api/categorias-prenda`
+
+| Método | Ruta | Descripción | Respuesta esperada |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/categorias-prenda` | Lista todas las categorías de prenda registradas. | `200 OK` (`List<CategoriaPrendaResponse>`) |
+| `GET` | `/api/categorias-prenda/{id}` | Obtiene una categoría de prenda por su ID. | `200 OK` / `404 Not Found` |
+| `POST` | `/api/categorias-prenda` | Crea una nueva categoría de prenda (valida unicidad sin distinguir mayúsculas). | `201 Created` / `400 Bad Request` |
+| `PUT` | `/api/categorias-prenda/{id}` | Actualiza el nombre de una categoría de prenda existente. | `200 OK` / `400 Bad Request` / `404 Not Found` |
+| `DELETE` | `/api/categorias-prenda/{id}` | Elimina una categoría de prenda por su ID. | `204 No Content` / `404 Not Found` |
+
+**Ejemplo de payload (`POST` / `PUT` — `CategoriaPrendaRequest`):**
+
+```json
+{
+  "nombre": "Camisetas"
+}
+```
+
+**Ejemplo de respuesta (`CategoriaPrendaResponse`):**
+
+```json
+{
+  "idCategoriaPrenda": 1,
+  "nombre": "Camisetas"
+}
+```
+
+---
+
+### Productos — `/api/productos`
+
+| Método | Ruta | Descripción | Respuesta esperada |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/productos` | Lista todos los productos registrados. | `200 OK` (`List<ProductoResponse>`) |
+| `GET` | `/api/productos/{id}` | Obtiene un producto por su ID. | `200 OK` / `404 Not Found` |
+| `GET` | `/api/productos/categoria/{idCategoria}` | Lista los productos pertenecientes a una categoría de prenda. | `200 OK` (`List<ProductoResponse>`) |
+| `POST` | `/api/productos` | Crea un nuevo producto asociado a una categoría existente. | `201 Created` / `400 Bad Request` / `404 Not Found` |
+| `PUT` | `/api/productos/{id}` | Actualiza los datos de un producto existente. | `200 OK` / `400 Bad Request` / `404 Not Found` |
+| `DELETE` | `/api/productos/{id}` | Elimina un producto por su ID. | `204 No Content` / `404 Not Found` |
+
+**Ejemplo de payload (`POST` / `PUT` — `ProductoRequest`):**
+
+```json
+{
+  "nombre": "Camiseta Oversize",
+  "precio": 65000.00,
+  "idCategoria": 1
+}
+```
+
+**Ejemplo de respuesta (`ProductoResponse`):**
+
+```json
+{
+  "idProducto": 1,
+  "nombre": "Camiseta Oversize",
+  "precio": 65000.00,
+  "idCategoria": 1
 }
 ```
 
@@ -439,11 +535,53 @@ A continuación se documentan los endpoints expuestos por los controladores impl
 
 ---
 
+### Variantes de Producto — `/api/productos-variantes`
+
+| Método | Ruta | Descripción | Respuesta esperada |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/productos-variantes` | Lista todas las variantes de producto registradas. | `200 OK` (`List<ProductoVarianteResponse>`) |
+| `GET` | `/api/productos-variantes/producto/{productoId}` | Lista las variantes asociadas a un producto específico. | `200 OK` / `404 Not Found` |
+| `GET` | `/api/productos-variantes/{id}` | Obtiene una variante de producto por su ID. | `200 OK` / `404 Not Found` |
+| `POST` | `/api/productos-variantes` | Crea una nueva variante (valida unicidad de la combinación producto, color y talla). | `201 Created` / `400 Bad Request` / `404 Not Found` / `409 Conflict` |
+| `PUT` | `/api/productos-variantes/{id}` | Actualiza el stock o las relaciones de una variante existente. | `200 OK` / `400 Bad Request` / `404 Not Found` / `409 Conflict` |
+| `DELETE` | `/api/productos-variantes/{id}` | Elimina una variante de producto por su ID. | `204 No Content` / `404 Not Found` |
+
+**Ejemplo de payload (`POST` / `PUT` — `ProductoVarianteRequest`):**
+
+```json
+{
+  "stock": 25,
+  "productoId": 1,
+  "colorId": 1,
+  "tallaId": 1,
+  "imagenProductoId": 1
+}
+```
+
+**Ejemplo de respuesta (`ProductoVarianteResponse`):**
+
+```json
+{
+  "id": 1,
+  "stock": 25,
+  "productoId": 1,
+  "productoNombre": "Camiseta Oversize",
+  "colorId": 1,
+  "colorNombre": "Negro",
+  "tallaId": 1,
+  "tallaNombre": "M",
+  "imagenProductoId": 1,
+  "imagenUrl": "https://cdn.blankspace.com/prendas/camiseta-negra.jpg"
+}
+```
+
+---
+
 ### Categorías de Diseño — `/api/categorias-diseño`
 
 | Método | Ruta | Descripción | Respuesta esperada |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/categorias-diseño` | Lista todas las categorías de diseño y las imágenes de sus diseños asociados. | `200 OK` (`List<CategoriaDisenioResponse>`) |
+| `GET` | `/api/categorias-diseño` | Lista todas las categorías de diseño y los IDs de sus diseños asociados. | `200 OK` (`List<CategoriaDisenioResponse>`) |
 | `GET` | `/api/categorias-diseño/{id}` | Obtiene una categoría de diseño por su ID. | `200 OK` / `404 Not Found` |
 | `POST` | `/api/categorias-diseño` | Crea una nueva categoría de diseño. | `201 Created` / `400 Bad Request` |
 | `PUT` | `/api/categorias-diseño/{id}` | Actualiza el nombre de una categoría de diseño existente. | `200 OK` / `400 Bad Request` / `404 Not Found` |
@@ -463,9 +601,7 @@ A continuación se documentan los endpoints expuestos por los controladores impl
 {
   "id": 1,
   "nombre": "Estampado",
-  "disenios": [
-    "https://cdn.blankspace.com/disenios/estrella.png"
-  ]
+  "disenios": [1, 2]
 }
 ```
 
@@ -477,7 +613,7 @@ A continuación se documentan los endpoints expuestos por los controladores impl
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/diseños` | Lista todos los diseños registrados. | `200 OK` (`List<DisenioResponse>`) |
 | `GET` | `/api/diseños/{id}` | Obtiene un diseño por su ID. | `200 OK` / `404 Not Found` |
-| `POST` | `/api/diseños` | Crea un nuevo diseño asociado a una categoría existente. | `201 Created` / `400 Bad Request` |
+| `POST` | `/api/diseños` | Crea un nuevo diseño asociado a una categoría existente. | `201 Created` / `400 Bad Request` / `409 Conflict` |
 
 > **Nota:** Si la categoría asociada se llama `"Estampado"`, la entidad `Disenio` asigna automáticamente `precio_adicional = 10000`; si se llama `"Bordado"`, asigna `25000`.
 
@@ -539,13 +675,87 @@ A continuación se documentan los endpoints expuestos por los controladores impl
 
 ---
 
+### Pedidos — `/api/pedidos`
+
+| Método | Ruta | Descripción | Respuesta esperada |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/pedidos/{id}` | Obtiene un pedido por su ID, incluyendo usuario y datos de envío. | `200 OK` / `404 Not Found` |
+| `GET` | `/api/pedidos/usuario/{idUsuario}` | Lista los pedidos de un usuario ordenados por fecha de creación descendente. | `200 OK` (`List<PedidoResponse>`) |
+| `PUT` | `/api/pedidos/{id}/estado` | Actualiza el estado de un pedido (`PENDIENTE`, `PAGADO`, `ENVIADO`, `ENTREGADO`, `CANCELADO`). | `200 OK` / `400 Bad Request` / `404 Not Found` / `409 Conflict` |
+
+> **Nota:** No se permite modificar el estado de un pedido que ya se encuentre en estado `CANCELADO` o `ENTREGADO` (`409 Conflict` mediante `ReglaDeNegocioException`).
+
+**Ejemplo de payload (`PUT /api/pedidos/{id}/estado` — `CambiarEstadoRequest`):**
+
+```json
+{
+  "estado": "PAGADO"
+}
+```
+
+**Ejemplo de respuesta (`PedidoResponse`):**
+
+```json
+{
+  "id": 1,
+  "fechaCreacion": "2026-04-10T14:30:00",
+  "estado": "PAGADO",
+  "total": 75000.00,
+  "idUsuario": 1,
+  "nombreUsuario": "Laura Gómez",
+  "envio": {
+    "ciudad": "Bogotá",
+    "telefono": "3001234567",
+    "barrio": "Chapinero",
+    "direccion": "Calle 53 # 10-20"
+  }
+}
+```
+
+---
+
+### Detalles de Pedido — `/api/detalle_pedidos`
+
+| Método | Ruta | Descripción | Respuesta esperada |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/detalle_pedidos` | Lista todos los detalles de pedido registrados. | `200 OK` (`List<DetallePedidoResponse>`) |
+| `GET` | `/api/detalle_pedidos/{id}` | Obtiene un detalle de pedido por su ID. | `200 OK` / `404 Not Found` |
+| `POST` | `/api/detalle_pedidos` | Registra un nuevo ítem asociado a un pedido, una variante de producto y un diseño. | `201 Created` / `400 Bad Request` / `409 Conflict` |
+
+**Ejemplo de payload (`POST` — `DetallePedidoRequest`):**
+
+```json
+{
+  "cantidad": 2,
+  "precio_unitario": 75000,
+  "disenioId": 1,
+  "productoVarianteId": 1,
+  "pedidoId": 1
+}
+```
+
+**Ejemplo de respuesta (`DetallePedidoResponse`):**
+
+```json
+{
+  "id": 1,
+  "cantidad": 2,
+  "precio_unitario": 75000,
+  "disenio": 1,
+  "productoVariante": 1,
+  "pedido": 1
+}
+```
+
+---
+
 ## Convenciones de Código
 
 - **DTOs explícitos (`record` y clases estándar):** La mayoría de los contratos de entrada (`*Request`), salida (`*Response`) y error (`ErrorResponse`) se definen como `record`s inmutables de Java 17; los DTOs del módulo de usuarios (`RegistroRequest`, `LoginRequest` y `UsuarioResponse`) están implementados como clases Java estándar.
 - **Mapeo explícito `aEntidad()` y `desde()`:**
-  - Los DTOs de entrada de catálogo y diseño exponen el método de instancia `aEntidad()` para construir la entidad JPA correspondiente (normalizando cadenas con `.trim()` cuando aplica).
-  - Los DTOs de salida exponen el método de fábrica estático `desde(Entidad)` para convertir entidades a respuestas JSON sin librerías de mapeo externas.
+  - Los DTOs de entrada de catálogo, diseño y detalles de pedido exponen el método de instancia `aEntidad()` para construir la entidad JPA correspondiente (normalizando cadenas con `.trim()` cuando aplica).
+  - Los DTOs de salida exponen el método de fábrica `desde(Entidad)` para convertir entidades a respuestas JSON sin librerías de mapeo externas.
 - **Sin Lombok:** El proyecto prescinde intencionalmente de Lombok. Las entidades JPA definen sus constructores, *getters* y *setters* en Java estándar, y los controladores y servicios emplean inyección de dependencias explícita por constructor.
-- **Validación declarativa:** Se utiliza Jakarta Bean Validation (`@Valid`, `@NotBlank`, `@NotNull`, `@Email`, `@Size`) directamente en los DTOs de entrada y entidades.
+- **Validación declarativa:** Se utiliza Jakarta Bean Validation (`@Valid`, `@NotBlank`, `@NotNull`, `@Positive`, `@Min`, `@Email`, `@Size`) directamente en los DTOs de entrada y entidades.
 - **Seguridad:** `SecurityConfig` provee un bean `BCryptPasswordEncoder` (usado para cifrar contraseñas de usuarios) y configura `SecurityFilterChain` con CSRF deshabilitado y todas las rutas permitidas (`permitAll()`) mientras se completa el desarrollo de la autenticación.
-- **Manejo de errores HTTP:** `ManejadorDeErrores` (`@RestControllerAdvice`) centraliza respuestas estructuradas mediante `ErrorResponse` para excepciones de dominio (`RecursoNoEncontradoException` → `404`, `RecursoDuplicadoException` → `409`, `NoAutorizadaException` → `401`), errores de validación (`400` con mapa `campos`), JSON inválido (`400`), violaciones de integridad (`409`) y errores no controlados (`500`). Los servicios de `Color`, `Talla` e `ImagenProducto` lanzan `ResponseStatusException`.
+- **Manejo de errores HTTP:** `ManejadorDeErrores` (`@RestControllerAdvice`) centraliza respuestas estructuradas mediante `ErrorResponse` para excepciones de dominio (`RecursoNoEncontradoException` → `404`, `RecursoDuplicadoException` → `409`, `ReglaDeNegocioException` → `409`, `NoAutorizadaException` → `401`), errores de validación (`400` con mapa `campos`), JSON inválido (`400`), violaciones de integridad (`409`) y errores no controlados (`500`). Los servicios de `Color`, `Talla`, `ImagenProducto` y `ProductoVariante` lanzan `ResponseStatusException`.
