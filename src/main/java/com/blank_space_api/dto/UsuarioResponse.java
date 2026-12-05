@@ -1,21 +1,10 @@
 package com.blank_space_api.dto;
 
-public class UsuarioResponse {
+import com.blank_space_api.model.Rol;
+import com.blank_space_api.model.Usuario;
 
-    private Long id;
-    private String nombreCompleto;
-    private String correo;
-    private String rol;
-
-    public UsuarioResponse(Long id, String nombreCompleto, String correo, String rol) {
-        this.id = id;
-        this.nombreCompleto = nombreCompleto;
-        this.correo = correo;
-        this.rol = rol;
+public record UsuarioResponse(Long id, String nombre, String correo, Rol rol) {
+    public static UsuarioResponse desde(Usuario usuario) {
+        return new UsuarioResponse(usuario.getId(), usuario.getNombreCompleto(), usuario.getCorreo(), usuario.getRol());
     }
-
-    public Long getId() { return id; }
-    public String getNombreCompleto() { return nombreCompleto; }
-    public String getCorreo() { return correo; }
-    public String getRol() { return rol; }
 }

@@ -1,49 +1,31 @@
 package com.blank_space_api.controller;
 
-import com.blank_space_api.dto.LoginRequest;
-import com.blank_space_api.dto.RegistroRequest;
 import com.blank_space_api.dto.UsuarioResponse;
-import com.blank_space_api.service.UsuarioService;
-import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
+import com.blank_space_api.model.Usuario;
+import com.blank_space_api.service.AuthService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.transaction.annotation.Transactional;
-import java.util.List;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/usuarios")
+
+@Tag(name = "Cuentas")
 public class UsuarioController {
-
-    private final UsuarioService usuarioService;
-
-    public UsuarioController(UsuarioService usuarioService) {
-        this.usuarioService = usuarioService;
+    private final AuthService authService;
+    public UsuarioController(AuthService authService) {
+        this.authService = authService;
     }
 
-    @PostMapping("/registro")
-    public ResponseEntity<UsuarioResponse> registro(@Valid @RequestBody RegistroRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(usuarioService.registrar(request));
-    }
-
-    @PostMapping("/login")
-    public ResponseEntity<UsuarioResponse> login(@Valid @RequestBody LoginRequest request) {
-        return ResponseEntity.ok(usuarioService.login(request));
-    }
-
-    @GetMapping
-    public ResponseEntity<List<UsuarioResponse>> listar() {
-        return ResponseEntity.ok(usuarioService.listar());
-    }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<UsuarioResponse> buscarPorId(@PathVariable Long id) {
-        return ResponseEntity.ok(usuarioService.buscarPorId(id));
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
-        usuarioService.eliminar(id);
-        return ResponseEntity.noContent().build();
+    @GetMapping("/yo")
+    @Operation(summary = "Devuelve la cuenta dueña del token")
+    public ResponseEntity<UsuarioResponse> yo(@AuthenticationPrincipal Jwt token) {
+        Usuario usuario = authService.buscarPorCorreo(token.getSubject());
+        return ResponseEntity.ok(UsuarioResponse.desde(usuario));
     }
 }

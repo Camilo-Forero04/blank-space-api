@@ -29,8 +29,7 @@ public class Usuario {
     @Column(name = "contrasena", nullable = false, length = 255)
     private String contrasena;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_rol", nullable = false)
+    @Enumerated(EnumType.STRING)
     private Rol rol;
 
     public Usuario() {
