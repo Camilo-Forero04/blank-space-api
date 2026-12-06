@@ -19,7 +19,7 @@ public record ProductoVarianteResponse(
         return new ProductoVarianteResponse(
                 entidad.getId(),
                 entidad.getStock(),
-                entidad.getProducto().getId(),
+                entidad.getProducto().getIdProducto(),
                 entidad.getProducto().getNombre(),
                 entidad.getColor().getId(),
                 entidad.getColor().getNombre(),

@@ -81,7 +81,7 @@ public class ProductoVarianteService {
     public ProductoVarianteResponse actualizar(Long id, ProductoVarianteRequest request) {
         ProductoVariante existente = buscarEntidadPorId(id);
 
-        boolean cambioCombinacion = !existente.getProducto().getId().equals(request.productoId())
+        boolean cambioCombinacion = !existente.getProducto().getIdProducto().equals(request.productoId())
                 || !existente.getColor().getId().equals(request.colorId())
                 || !existente.getTalla().getId().equals(request.tallaId());
 

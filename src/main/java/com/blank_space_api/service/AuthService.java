@@ -6,6 +6,7 @@ import com.blank_space_api.dto.RegistroRequest;
 import com.blank_space_api.exceptions.RecursoNoEncontradoException;
 import com.blank_space_api.exceptions.ReglaDeNegocioException;
 import com.blank_space_api.model.Usuario;
+import com.blank_space_api.exceptions.CredencialesInvalidasException;
 import com.blank_space_api.repository.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

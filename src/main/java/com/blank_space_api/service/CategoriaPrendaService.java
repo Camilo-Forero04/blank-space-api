@@ -4,6 +4,7 @@ import com.blank_space_api.dto.CategoriaPrendaRequest;
 import com.blank_space_api.dto.CategoriaPrendaResponse;
 import com.blank_space_api.model.CategoriaPrenda;
 import com.blank_space_api.repository.CategoriaPrendaRepository;
+import com.blank_space_api.exceptions.RecursoNoEncontradoException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
