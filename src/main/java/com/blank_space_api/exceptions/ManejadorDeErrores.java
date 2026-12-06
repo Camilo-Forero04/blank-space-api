@@ -19,6 +19,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 @RestControllerAdvice
@@ -27,7 +28,6 @@ public class ManejadorDeErrores {
     private static final Logger log = LoggerFactory.getLogger(ManejadorDeErrores.class);
 
     // ---------- excepciones propias ----------
-
     @ExceptionHandler(RecursoNoEncontradoException.class)
     public ResponseEntity<ErrorResponse> noEncontrado(RecursoNoEncontradoException ex,
                                                       HttpServletRequest request) {
@@ -38,6 +38,11 @@ public class ManejadorDeErrores {
     public ResponseEntity<ErrorResponse> duplicado(RecursoDuplicadoException ex,
                                                    HttpServletRequest request) {
         return construir(HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+    @ExceptionHandler(CredencialesInvalidasException.class)
+    public ResponseEntity<ErrorResponse> credencialesInvalidas(CredencialesInvalidasException ex,
+                                                               HttpServletRequest request) {
+        return construir(HttpStatus.UNAUTHORIZED, ex.getMessage(), request);
     }
 
     @ExceptionHandler(NoAutorizadaException.class)
@@ -57,7 +62,7 @@ public class ManejadorDeErrores {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> validacion(MethodArgumentNotValidException ex,
                                                     HttpServletRequest request) {
-        Map<String, String> campos = new HashMap<>();
+        Map<String, String> campos = new TreeMap<>(); // <-- cambiado de HashMap a TreeMap
         ex.getBindingResult().getFieldErrors()
                 .forEach(e -> campos.put(e.getField(), e.getDefaultMessage()));
 

@@ -3,6 +3,7 @@ import com.blank_space_api.dto.DetalleEnvioRequest;
 import com.blank_space_api.dto.DetalleEnvioResponse;
 import com.blank_space_api.model.DetalleEnvio;
 import com.blank_space_api.repository.DetalleEnvioRepository;
+import com.blank_space_api.exceptions.RecursoNoEncontradoException;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -30,7 +31,9 @@ public class DetalleEnvioService {
 
     public DetalleEnvioResponse buscarPorId(Long id){
         Optional<DetalleEnvio> encontrado = detalleEnvioRepository.findById(id);
-        //incluir un if con el manejador de errores RecursoNoEncontradoException
+        if (encontrado.isEmpty()) {
+            throw new RecursoNoEncontradoException("No existe detalle de envío con id: " + id);
+        }
         return DetalleEnvioResponse.desde(encontrado.get());
     }
 
@@ -43,7 +46,9 @@ public class DetalleEnvioService {
 
     public DetalleEnvioResponse actualizar(Long id, DetalleEnvioRequest datos){
         Optional<DetalleEnvio> encontrado = detalleEnvioRepository.findById(id);
-        //incluir un if con el manejador de errores RecursoNoEncontradoException
+        if (encontrado.isEmpty()) {
+            throw new RecursoNoEncontradoException("No existe detalle de envío con id: " + id);
+        }
 
         DetalleEnvio detalleEnvio = encontrado.get();
         detalleEnvio.setCiudad(datos.ciudad());
@@ -56,10 +61,11 @@ public class DetalleEnvioService {
     }
 
     public void eliminar(Long id){
-        //incluir un if con el manejador de errores RecursoNoEncontradoException
+        if (!detalleEnvioRepository.existsById(id)){
+            throw new RecursoNoEncontradoException("No existe detalle de envío con id: " + id);
+        }
 
         detalleEnvioRepository.deleteById(id);
     }
-
 
 }
