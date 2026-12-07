@@ -4,9 +4,7 @@ import com.blank_space_api.dto.ProductoVarianteRequest;
 import com.blank_space_api.dto.ProductoVarianteResponse;
 import com.blank_space_api.model.*;
 import com.blank_space_api.repository.*;
-import com.blank_space_api.repository.TallaRepository;
 import java.util.List;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -33,7 +31,6 @@ public class ProductoVarianteService {
         this.imagenProductoRepository = imagenProductoRepository;
     }
 
-
     public List<ProductoVarianteResponse> obtenerTodos() {
         return productoVarianteRepository.findAll()
                 .stream()
@@ -41,13 +38,12 @@ public class ProductoVarianteService {
                 .toList();
     }
 
-
     public List<ProductoVarianteResponse> obtenerPorProducto(Long productoId) {
         if (!productoRepository.existsById(productoId)) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND, String.format("Producto con ID %d no encontrado", productoId));
         }
-        return productoVarianteRepository.findByProductoId(productoId)
+        return productoVarianteRepository.findByProducto_IdProducto(productoId)
                 .stream()
                 .map(ProductoVarianteResponse::desde)
                 .toList();
@@ -58,9 +54,8 @@ public class ProductoVarianteService {
         return ProductoVarianteResponse.desde(variante);
     }
 
-
     public ProductoVarianteResponse crear(ProductoVarianteRequest request) {
-        if (productoVarianteRepository.existsByProductoIdAndColorIdAndTallaId(
+        if (productoVarianteRepository.existsByProducto_IdProductoAndColorIdAndTallaId(
                 request.productoId(), request.colorId(), request.tallaId())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT, "Ya existe una variante con esa combinación de producto, color y talla");
@@ -77,7 +72,6 @@ public class ProductoVarianteService {
         return ProductoVarianteResponse.desde(guardada);
     }
 
-
     public ProductoVarianteResponse actualizar(Long id, ProductoVarianteRequest request) {
         ProductoVariante existente = buscarEntidadPorId(id);
 
@@ -85,7 +79,7 @@ public class ProductoVarianteService {
                 || !existente.getColor().getId().equals(request.colorId())
                 || !existente.getTalla().getId().equals(request.tallaId());
 
-        if (cambioCombinacion && productoVarianteRepository.existsByProductoIdAndColorIdAndTallaId(
+        if (cambioCombinacion && productoVarianteRepository.existsByProducto_IdProductoAndColorIdAndTallaId(
                 request.productoId(), request.colorId(), request.tallaId())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT, "Ya existe otra variante con esa combinación de producto, color y talla");
@@ -104,7 +98,6 @@ public class ProductoVarianteService {
 
         return ProductoVarianteResponse.desde(productoVarianteRepository.save(existente));
     }
-
 
     public void eliminar(Long id) {
         ProductoVariante existente = buscarEntidadPorId(id);
