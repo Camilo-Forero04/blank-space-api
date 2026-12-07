@@ -31,7 +31,7 @@ public class SecurityConfig {
 
     private final SecretKey llave;
 
-    public SecurityConfig(@Value("{jwt.secreto}") String secreto) {
+    public SecurityConfig(@Value("${jwt.secreto}") String secreto) {
         this.llave = new SecretKeySpec(secreto.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
     }
 
