@@ -7,6 +7,8 @@ import com.blank_space_api.service.DetallePedidoService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -23,6 +25,7 @@ public class DetallePedidoController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public List<DetallePedidoResponse> listar() {
         List<DetallePedidoResponse> respuesta = new ArrayList<>();
         for (DetallePedido detallePedido : detallePedidoService.listar()) {
@@ -32,14 +35,18 @@ public class DetallePedidoController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("@acceso.puedeVerDetallePedido(#id, authentication)")
     public ResponseEntity<DetallePedidoResponse> buscarPorId(@PathVariable Long id) {
         DetallePedido encontrado = detallePedidoService.buscarPorId(id);
         return ResponseEntity.ok(DetallePedidoResponse.desde(encontrado));
     }
 
     @PostMapping
-    public ResponseEntity<DetallePedidoResponse> crear(@Valid @RequestBody DetallePedidoRequest request) {
-        DetallePedido creado = detallePedidoService.crear(request);
+    public ResponseEntity<DetallePedidoResponse> crear(@Valid @RequestBody DetallePedidoRequest request,
+                                                       Authentication auth) {
+        boolean esAdmin = auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        DetallePedido creado = detallePedidoService.crear(request, auth.getName(), esAdmin);
         return ResponseEntity.status(HttpStatus.CREATED).body(DetallePedidoResponse.desde(creado));
     }
 }

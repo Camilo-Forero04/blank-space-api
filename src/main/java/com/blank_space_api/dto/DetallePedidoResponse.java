@@ -2,7 +2,15 @@ package com.blank_space_api.dto;
 
 import com.blank_space_api.model.DetallePedido;
 
-public record DetallePedidoResponse(Long id, int cantidad, int precio_unitario, Long disenio, Long productoVariante, Long pedido) {
+import java.math.BigDecimal;
+
+public record DetallePedidoResponse(Long id,
+                                    int cantidad,
+                                    BigDecimal precio_unitario,
+                                    BigDecimal subtotal,
+                                    Long disenio,
+                                    Long productoVariante,
+                                    Long pedido) {
 
     public static DetallePedidoResponse desde(DetallePedido detallePedido) {
         Long disenio = null;
@@ -17,6 +25,11 @@ public record DetallePedidoResponse(Long id, int cantidad, int precio_unitario, 
         if (detallePedido.getPedido() != null) {
             pedido = detallePedido.getPedido().getId();
         }
-        return new DetallePedidoResponse(detallePedido.getId(), detallePedido.getCantidad(), detallePedido.getPrecio_unitario(), disenio, productoVariante, pedido);
+        BigDecimal precio = detallePedido.getPrecio_unitario();
+        BigDecimal subtotal = precio == null
+                ? null
+                : precio.multiply(BigDecimal.valueOf(detallePedido.getCantidad()));
+        return new DetallePedidoResponse(detallePedido.getId(), detallePedido.getCantidad(),
+                precio, subtotal, disenio, productoVariante, pedido);
     }
 }

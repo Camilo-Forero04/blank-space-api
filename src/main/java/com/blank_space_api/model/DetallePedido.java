@@ -1,16 +1,20 @@
 package com.blank_space_api.model;
-
 import jakarta.persistence.*;
+
+import java.math.BigDecimal;
 
 @Entity
 public class DetallePedido {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private int precio_unitario;
+
+    @Column(name = "precio_unitario", nullable = false, precision = 12, scale = 2)
+    private BigDecimal precio_unitario;
+
     private int cantidad;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "disenio_id")
     private Disenio disenio;
 
@@ -25,7 +29,7 @@ public class DetallePedido {
     public DetallePedido() {
     }
 
-    public DetallePedido(Long id, int precio_unitario, int cantidad) {
+    public DetallePedido(Long id, BigDecimal precio_unitario, int cantidad) {
         this.id = id;
         this.precio_unitario = precio_unitario;
         this.cantidad = cantidad;
@@ -39,11 +43,11 @@ public class DetallePedido {
         this.id = id;
     }
 
-    public int getPrecio_unitario() {
+    public BigDecimal getPrecio_unitario() {
         return precio_unitario;
     }
 
-    public void setPrecio_unitario(int precio_unitario) {
+    public void setPrecio_unitario(BigDecimal precio_unitario) {
         this.precio_unitario = precio_unitario;
     }
 
@@ -78,5 +82,4 @@ public class DetallePedido {
     public void setPedido(Pedido pedido) {
         this.pedido = pedido;
     }
-
 }

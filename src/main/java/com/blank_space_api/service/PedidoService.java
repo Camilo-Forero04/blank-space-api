@@ -28,10 +28,9 @@ public class PedidoService {
     }
 
     @Transactional
-    public PedidoResponse crear(PedidoRequest request) {
-        Usuario usuario = usuarioRepository.findById(request.idUsuario())
-                .orElseThrow(() -> new RecursoNoEncontradoException(
-                        "Usuario con id " + request.idUsuario() + " no encontrado"));
+    public PedidoResponse crear(PedidoRequest request, String correo) {
+        Usuario usuario = usuarioRepository.findByCorreo(correo)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         DetalleEnvio envio = new DetalleEnvio();
         envio.setCiudad(request.envio().ciudad().trim());
@@ -49,13 +48,19 @@ public class PedidoService {
     }
 
     @Transactional(readOnly = true)
+    public List<PedidoResponse> listarPorUsuario(Long idUsuario) {
+        return pedidoRepository.findByUsuario_IdOrderByFechaCreacionDesc(idUsuario)
+                .stream().map(this::toResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
     public PedidoResponse buscarPorId(Long id) {
         return toResponse(obtener(id));
     }
 
     @Transactional(readOnly = true)
-    public List<PedidoResponse> listarPorUsuario(Long idUsuario) {
-        return pedidoRepository.findByUsuario_IdOrderByFechaCreacionDesc(idUsuario)
+    public List<PedidoResponse> listarPorCorreo(String correo) {
+        return pedidoRepository.findByUsuario_CorreoOrderByFechaCreacionDesc(correo)
                 .stream().map(this::toResponse).toList();
     }
 

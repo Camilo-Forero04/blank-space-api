@@ -7,9 +7,10 @@ import com.blank_space_api.service.DisenioService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -22,24 +23,32 @@ public class DisenioController {
         this.disenioService = disenioService;
     }
 
+    private boolean esAdmin(Authentication auth) {
+        return auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    }
+
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public List<DisenioResponse> listar() {
-        List<DisenioResponse> respuesta = new ArrayList<>();
-        for (Disenio disenio : disenioService.listar()) {
-            respuesta.add(DisenioResponse.desde(disenio));
-        }
-        return respuesta;
+        return disenioService.listar().stream().map(DisenioResponse::desde).toList();
+    }
+
+    @GetMapping("/mios")
+    public List<DisenioResponse> listarMios(Authentication auth) {
+        return disenioService.listarMios(auth.getName()).stream().map(DisenioResponse::desde).toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<DisenioResponse> buscarPorId(@PathVariable Long id) {
-        Disenio encontrado = disenioService.buscarPorId(id);
+    public ResponseEntity<DisenioResponse> buscarPorId(@PathVariable Long id, Authentication auth) {
+        Disenio encontrado = disenioService.buscarPorId(id, auth.getName(), esAdmin(auth));
         return ResponseEntity.ok(DisenioResponse.desde(encontrado));
     }
 
     @PostMapping
-    public ResponseEntity<DisenioResponse> crear(@Valid @RequestBody DisenioRequest request) {
-        Disenio creado = disenioService.crear(request);
+    public ResponseEntity<DisenioResponse> crear(@Valid @RequestBody DisenioRequest request,
+                                                 Authentication auth) {
+        Disenio creado = disenioService.crear(request, auth.getName());
         return ResponseEntity.status(HttpStatus.CREATED).body(DisenioResponse.desde(creado));
     }
 }
