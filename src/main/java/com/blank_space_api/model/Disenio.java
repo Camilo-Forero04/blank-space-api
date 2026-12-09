@@ -2,8 +2,6 @@ package com.blank_space_api.model;
 
 import jakarta.persistence.*;
 
-import java.util.Objects;
-
 @Entity
 public class Disenio {
     @Id
@@ -15,6 +13,11 @@ public class Disenio {
     @ManyToOne
     @JoinColumn(name = "categoria_diseño_id")
     private CategoriaDisenio categoriaDisenio;
+
+    // Dueño del diseño. Nullable para no romper filas existentes.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id")
+    private Usuario usuario;
 
     public Disenio() {
     }
@@ -73,5 +76,13 @@ public class Disenio {
     public void setPrecio_adicional(int precio_adicional) {
         this.precio_adicional = precio_adicional;
         aplicarPrecioPorCategoria();
+    }
+
+    public Usuario getUsuario() {
+        return usuario;
+    }
+
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
     }
 }
