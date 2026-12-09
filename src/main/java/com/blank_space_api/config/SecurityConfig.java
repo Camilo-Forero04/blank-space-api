@@ -38,17 +38,71 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+                .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(reglas -> reglas
+                        // Preflight CORS, documentación Swagger y manejo de errores
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+
+                        // Autenticación pública (registro e inicio de sesión)
                         .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/productos-variantes/**").permitAll()
-                        .requestMatchers("/api/productos-variantes/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/productos/").hasAnyRole("ADMIN")
+
+                        // Catálogo público (solo lectura para visitantes, catálogo y taller)
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/productos/**",
+                                "/api/productos-variantes/**",
+                                "/api/imagenes-producto/**",
+                                "/api/categorias-prenda/**",
+                                "/api/categorias-diseño/**",
+                                "/api/colores/**",
+                                "/api/tallas/**")
+                        .permitAll()
+
+                        // Administración del catálogo (crear, editar, eliminar solo ADMIN)
+                        .requestMatchers(
+                                "/api/productos/**",
+                                "/api/productos-variantes/**",
+                                "/api/imagenes-producto/**",
+                                "/api/categorias-prenda/**",
+                                "/api/categorias-diseño/**",
+                                "/api/colores/**",
+                                "/api/tallas/**")
+                        .hasRole("ADMIN")
+
+                        // Administración de pedidos, envíos y listados globales (solo ADMIN)
+                        .requestMatchers(HttpMethod.PUT, "/api/pedidos/*/estado").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/pedidos",
+                                "/api/detalle_pedidos",
+                                "/api/detalleenvio",
+                                "/api/diseños")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/detalleenvio/**").hasRole("ADMIN")
+
+                        // Endpoints de usuario autenticado (CLIENTE y ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/api/usuarios/yo").hasAnyRole("CLIENTE", "ADMIN")
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/diseños",
+                                "/api/pedidos",
+                                "/api/detalle_pedidos",
+                                "/api/detalleenvio")
+                        .hasAnyRole("CLIENTE", "ADMIN")
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/diseños/*",
+                                "/api/pedidos/*",
+                                "/api/pedidos/usuario/*",
+                                "/api/detalle_pedidos/*",
+                                "/api/detalleenvio/*")
+                        .hasAnyRole("CLIENTE", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/detalleenvio/*").hasAnyRole("CLIENTE", "ADMIN")
+
+                        // Cualquier otra ruta requiere autenticación
                         .anyRequest().authenticated())
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
         return http.build();
     }
 
@@ -81,7 +135,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource(@Value("${cors.origenes}") List<String> origenes) {
         CorsConfiguration permisos = new CorsConfiguration();
         permisos.setAllowedOrigins(origenes);
-        permisos.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+        permisos.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         permisos.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         UrlBasedCorsConfigurationSource fuente = new UrlBasedCorsConfigurationSource();
         fuente.registerCorsConfiguration("/api/**", permisos);
