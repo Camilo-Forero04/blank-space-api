@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import java.util.Map;
+import com.blank_space_api.dto.OlvideContrasenaRequest;
+import com.blank_space_api.dto.RestablecerContrasenaRequest;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -42,13 +45,13 @@ public class AuthController {
     }
 
     @PostMapping("/olvide-contrasena")
-    public ResponseEntity<?> olvideContrasena(@RequestBody OlvideContrasenaRequest req) {
+    public ResponseEntity<?> olvideContrasena(@Valid @RequestBody OlvideContrasenaRequest req) {
         authService.solicitarRecuperacion(req.correo());
         return ResponseEntity.ok(Map.of("mensaje", "Si el correo existe, enviamos un código."));
     }
 
     @PostMapping("/restablecer-contrasena")
-    public ResponseEntity<?> restablecerContrasena(@RequestBody RestablecerContrasenaRequest req) {
+    public ResponseEntity<?> restablecerContrasena(@Valid @RequestBody RestablecerContrasenaRequest req) {
         authService.restablecerContrasena(req.correo(), req.codigo(), req.nuevaContrasena());
         return ResponseEntity.ok(Map.of("mensaje", "Contraseña actualizada correctamente."));
     }
