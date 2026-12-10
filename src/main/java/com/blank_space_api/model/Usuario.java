@@ -5,6 +5,8 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "usuario")
 public class Usuario {
@@ -32,6 +34,12 @@ public class Usuario {
     @Enumerated(EnumType.STRING)
     private Rol rol;
 
+    @Column(name = "reset_codigo", length = 6)
+    private String resetCodigo;
+
+    @Column(name = "reset_expira")
+    private LocalDateTime resetExpira;
+
     public Usuario() {
     }
 
@@ -49,4 +57,20 @@ public class Usuario {
 
     public Rol getRol() { return rol; }
     public void setRol(Rol rol) { this.rol = rol; }
+
+    public String getResetCodigo() {
+        return resetCodigo;
+    }
+
+    public void setResetCodigo(String resetCodigo) {
+        this.resetCodigo = resetCodigo;
+    }
+
+    public LocalDateTime getResetExpira() {
+        return resetExpira;
+    }
+
+    public void setResetExpira(LocalDateTime resetExpira) {
+        this.resetExpira = resetExpira;
+    }
 }
