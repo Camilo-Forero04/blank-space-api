@@ -40,4 +40,16 @@ public class AuthController {
         String token = authService.login(request);
         return ResponseEntity.ok(new TokenResponse(token));
     }
+
+    @PostMapping("/olvide-contrasena")
+    public ResponseEntity<?> olvideContrasena(@RequestBody OlvideContrasenaRequest req) {
+        authService.solicitarRecuperacion(req.correo());
+        return ResponseEntity.ok(Map.of("mensaje", "Si el correo existe, enviamos un código."));
+    }
+
+    @PostMapping("/restablecer-contrasena")
+    public ResponseEntity<?> restablecerContrasena(@RequestBody RestablecerContrasenaRequest req) {
+        authService.restablecerContrasena(req.correo(), req.codigo(), req.nuevaContrasena());
+        return ResponseEntity.ok(Map.of("mensaje", "Contraseña actualizada correctamente."));
+    }
 }

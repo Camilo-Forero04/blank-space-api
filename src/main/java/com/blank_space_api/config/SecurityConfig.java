@@ -55,7 +55,12 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 
                         // Autenticación pública (solo registro e inicio de sesión)
-                        .requestMatchers(HttpMethod.POST, "/api/auth/registro", "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/auth/registro",
+                                "/api/auth/login",
+                                "/api/auth/olvide-contrasena",
+                                "/api/auth/restablecer-contrasena")
+                        .permitAll()
 
                         // Catálogo público (solo lectura)
                         .requestMatchers(HttpMethod.GET,
