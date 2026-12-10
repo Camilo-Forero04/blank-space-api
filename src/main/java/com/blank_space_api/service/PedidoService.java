@@ -10,6 +10,7 @@ import com.blank_space_api.model.Pedido;
 import com.blank_space_api.model.Usuario;
 import com.blank_space_api.repository.PedidoRepository;
 import com.blank_space_api.repository.UsuarioRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -92,5 +93,13 @@ public class PedidoService {
                 p.getUsuario().getId(),
                 p.getUsuario().getNombreCompleto(),
                 new PedidoResponse.EnvioResponse(e.getCiudad(), e.getTelefono(), e.getBarrio(), e.getDireccion()));
+    }
+
+    @Transactional(readOnly = true)
+    public List<PedidoResponse> listarTodos() {
+        return pedidoRepository.findAll(Sort.by(Sort.Direction.DESC, "fechaCreacion"))
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 }

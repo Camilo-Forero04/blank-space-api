@@ -52,4 +52,9 @@ public class PedidoController {
                                                         @Valid @RequestBody CambiarEstadoRequest request) {
         return ResponseEntity.ok(pedidoService.cambiarEstado(id, request.estado()));
     }
+
+    @GetMapping
+    public ResponseEntity<List<PedidoResponse>> listarTodos() {
+        return ResponseEntity.ok(pedidoService.listarTodos());
+    }
 }
