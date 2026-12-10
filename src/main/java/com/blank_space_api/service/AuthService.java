@@ -61,7 +61,7 @@ public class AuthService {
     }
 
     public void solicitarRecuperacion(String correo) {
-        usuarioRepository.findByCorreo(correo.trim().toLowerCase()).ifPresent(usuario -> {
+        usuarioRepository.findByCorreoIgnoreCase(correo.trim()).ifPresent(usuario -> {
             String codigo = String.format("%06d", random.nextInt(1_000_000));
             usuario.setResetCodigo(codigo);
             usuario.setResetExpira(LocalDateTime.now().plusMinutes(15));
@@ -72,8 +72,8 @@ public class AuthService {
     }
 
     public void restablecerContrasena(String correo, String codigo, String nuevaContrasena) {
-        Usuario usuario = usuarioRepository.findByCorreo(correo.trim().toLowerCase())
-                .orElseThrow(() -> new IllegalArgumentException("Código inválido o expirado."));
+        Usuario usuario = usuarioRepository.findByCorreoIgnoreCase(correo.trim())
+                .orElseThrow(() -> new ReglaDeNegocioException("Código inválido o expirado."));
 
         boolean codigoValido = usuario.getResetCodigo() != null
                 && usuario.getResetCodigo().equals(codigo.trim())
@@ -81,7 +81,7 @@ public class AuthService {
                 && usuario.getResetExpira().isAfter(LocalDateTime.now());
 
         if (!codigoValido) {
-            throw new IllegalArgumentException("Código inválido o expirado.");
+            throw new ReglaDeNegocioException("Código inválido o expirado.");
         }
 
         usuario.setContrasena(passwordEncoder.encode(nuevaContrasena));
@@ -103,15 +103,15 @@ public class AuthService {
             String json = """
                 {
                   "sender": { "name": "Blank Space", "email": "%s" },
-                  "to": [{ "email": "%s" }], 
+                  "to": [{ "email": "%s" }],
                   "subject": "Código para restablecer tu contraseña",
-                  "htmlContent": "<p>Tu código de recuperación es: <strong>%s</strong></p><p>Expira en 15 minutos.</p>" 
+                  "htmlContent": "<p>Tu código de recuperación es: <strong>%s</strong></p><p>Expira en 15 minutos.</p>"
                 }
-                """.formatted(senderEmail, destino, codigo);
+                """.formatted(senderEmail.trim(), destino.trim(), codigo);
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create("https://api.brevo.com/v3/smtp/email"))
-                    .header("api-key", brevoApiKey)
+                    .header("api-key", brevoApiKey.trim())
                     .header("Content-Type", "application/json")
                     .header("Accept", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(json))
@@ -121,9 +121,11 @@ public class AuthService {
                     .send(request, HttpResponse.BodyHandlers.ofString());
 
             if (response.statusCode() >= 400) {
-                throw new RuntimeException("Error de Brevo: " + response.body());
+                System.err.println("Error de Brevo (" + response.statusCode() + "): " + response.body());
+                throw new RuntimeException("Error de Brevo (" + response.statusCode() + "): " + response.body());
             }
         } catch (Exception e) {
+            e.printStackTrace();
             throw new RuntimeException("No se pudo enviar el correo de recuperación.", e);
         }
     }
