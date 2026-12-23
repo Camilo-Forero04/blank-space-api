@@ -1,6 +1,7 @@
 package com.blank_space_api.controller;
 
 import com.blank_space_api.dto.CambiarEstadoRequest;
+import com.blank_space_api.dto.ItemPedidoResponse;
 import com.blank_space_api.dto.PedidoRequest;
 import com.blank_space_api.dto.PedidoResponse;
 import com.blank_space_api.service.PedidoService;
@@ -33,6 +34,12 @@ public class PedidoController {
     @PreAuthorize("@acceso.puedeVerPedido(#id, authentication)")
     public ResponseEntity<PedidoResponse> buscarPorId(@PathVariable Long id) {
         return ResponseEntity.ok(pedidoService.buscarPorId(id));
+    }
+
+    @GetMapping("/{id}/detalles")
+    @PreAuthorize("@acceso.puedeVerPedido(#id, authentication)")
+    public ResponseEntity<List<ItemPedidoResponse>> listarDetalles(@PathVariable Long id) {
+        return ResponseEntity.ok(pedidoService.listarDetalles(id));
     }
 
     @GetMapping("/mios")
