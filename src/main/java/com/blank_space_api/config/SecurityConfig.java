@@ -70,7 +70,8 @@ public class SecurityConfig {
                                 "/api/categorias-prenda/**",
                                 "/api/categorias-diseño/**",
                                 "/api/colores/**",
-                                "/api/tallas/**")
+                                "/api/tallas/**",
+                                "/api/resenas")
                         .permitAll()
 
                         // Administración del catálogo (crear, editar, eliminar solo ADMIN)
@@ -98,13 +99,15 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST,
                                 "/api/diseños",
                                 "/api/pedidos",
-                                "/api/detalle_pedidos")
+                                "/api/detalle_pedidos",
+                                "/api/resenas")
                         .hasAnyRole("CLIENTE", "ADMIN")
                         .requestMatchers(HttpMethod.GET,
                                 "/api/diseños/mios",
                                 "/api/diseños/*",
                                 "/api/pedidos/mios",
                                 "/api/pedidos/*",
+                                "/api/pedidos/*/detalles",
                                 "/api/detalle_pedidos/*",
                                 "/api/detalleenvio/*")
                         .hasAnyRole("CLIENTE", "ADMIN")

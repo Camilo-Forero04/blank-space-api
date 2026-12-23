@@ -1,25 +1,92 @@
 package com.blank_space_api.service;
 
+import com.blank_space_api.dto.ProductoDestacadoResponse;
 import com.blank_space_api.dto.ProductoRequest;
 import com.blank_space_api.dto.ProductoResponse;
 import com.blank_space_api.exceptions.RecursoNoEncontradoException;
 import com.blank_space_api.model.CategoriaPrenda;
 import com.blank_space_api.model.Producto;
+import com.blank_space_api.model.ProductoVariante;
 import com.blank_space_api.repository.CategoriaPrendaRepository;
+import com.blank_space_api.repository.DetallePedidoRepository;
 import com.blank_space_api.repository.ProductoRepository;
+import com.blank_space_api.repository.ProductoVarianteRepository;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class ProductoService {
 
     private final ProductoRepository productoRepository;
     private final CategoriaPrendaRepository categoriaRepository;
+    private final DetallePedidoRepository detallePedidoRepository;
+    private final ProductoVarianteRepository productoVarianteRepository;
 
-    public ProductoService(ProductoRepository productoRepository, CategoriaPrendaRepository categoriaRepository) {
+    public ProductoService(ProductoRepository productoRepository,
+                           CategoriaPrendaRepository categoriaRepository,
+                           DetallePedidoRepository detallePedidoRepository,
+                           ProductoVarianteRepository productoVarianteRepository) {
         this.productoRepository = productoRepository;
         this.categoriaRepository = categoriaRepository;
+        this.detallePedidoRepository = detallePedidoRepository;
+        this.productoVarianteRepository = productoVarianteRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductoDestacadoResponse> listarDestacados(int limite) {
+        int max = Math.max(1, Math.min(limite, 12));
+        List<Object[]> ranking = detallePedidoRepository.obtenerProductosMasPedidos(PageRequest.of(0, max));
+
+        Map<Long, Long> totalesPorProducto = new LinkedHashMap<>();
+        for (Object[] fila : ranking) {
+            if (fila[0] != null) {
+                Long idProd = ((Number) fila[0]).longValue();
+                long total = fila[1] != null ? ((Number) fila[1]).longValue() : 0L;
+                totalesPorProducto.put(idProd, total);
+            }
+        }
+
+        List<Producto> seleccionados = new ArrayList<>();
+        for (Long idProd : totalesPorProducto.keySet()) {
+            productoRepository.findById(idProd).ifPresent(seleccionados::add);
+        }
+
+        if (seleccionados.size() < max) {
+            for (Producto p : productoRepository.findAll()) {
+                if (seleccionados.size() >= max) break;
+                if (!totalesPorProducto.containsKey(p.getIdProducto())) {
+                    seleccionados.add(p);
+                    totalesPorProducto.put(p.getIdProducto(), 0L);
+                }
+            }
+        }
+
+        List<ProductoDestacadoResponse> respuesta = new ArrayList<>();
+        for (Producto p : seleccionados) {
+            List<ProductoVariante> variantes = productoVarianteRepository.findByProducto_IdProducto(p.getIdProducto());
+            String imagenUrl = variantes.stream()
+                    .filter(v -> v.getImagenProducto() != null)
+                    .map(v -> v.getImagenProducto().resolverUrlPublica())
+                    .filter(u -> u != null && !u.isBlank())
+                    .findFirst()
+                    .orElse(null);
+
+            String categoriaNombre = p.getCategoria() != null ? p.getCategoria().getNombre() : null;
+            respuesta.add(new ProductoDestacadoResponse(
+                    p.getIdProducto(),
+                    p.getNombre(),
+                    p.getPrecio(),
+                    categoriaNombre,
+                    imagenUrl,
+                    totalesPorProducto.getOrDefault(p.getIdProducto(), 0L)));
+        }
+        return respuesta;
     }
 
     public List<ProductoResponse> listarTodos() {

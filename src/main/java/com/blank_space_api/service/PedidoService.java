@@ -1,5 +1,6 @@
 package com.blank_space_api.service;
 
+import com.blank_space_api.dto.ItemPedidoResponse;
 import com.blank_space_api.dto.PedidoRequest;
 import com.blank_space_api.dto.PedidoResponse;
 import com.blank_space_api.exceptions.RecursoNoEncontradoException;
@@ -8,6 +9,7 @@ import com.blank_space_api.model.DetalleEnvio;
 import com.blank_space_api.model.EstadoPedido;
 import com.blank_space_api.model.Pedido;
 import com.blank_space_api.model.Usuario;
+import com.blank_space_api.repository.DetallePedidoRepository;
 import com.blank_space_api.repository.PedidoRepository;
 import com.blank_space_api.repository.UsuarioRepository;
 import org.springframework.data.domain.Sort;
@@ -22,10 +24,14 @@ public class PedidoService {
 
     private final PedidoRepository pedidoRepository;
     private final UsuarioRepository usuarioRepository;
+    private final DetallePedidoRepository detallePedidoRepository;
 
-    public PedidoService(PedidoRepository pedidoRepository, UsuarioRepository usuarioRepository) {
+    public PedidoService(PedidoRepository pedidoRepository,
+                         UsuarioRepository usuarioRepository,
+                         DetallePedidoRepository detallePedidoRepository) {
         this.pedidoRepository = pedidoRepository;
         this.usuarioRepository = usuarioRepository;
+        this.detallePedidoRepository = detallePedidoRepository;
     }
 
     @Transactional
@@ -100,6 +106,15 @@ public class PedidoService {
         return pedidoRepository.findAll(Sort.by(Sort.Direction.DESC, "fechaCreacion"))
                 .stream()
                 .map(this::toResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ItemPedidoResponse> listarDetalles(Long idPedido) {
+        obtener(idPedido);
+        return detallePedidoRepository.findByPedido_Id(idPedido)
+                .stream()
+                .map(ItemPedidoResponse::desde)
                 .toList();
     }
 }

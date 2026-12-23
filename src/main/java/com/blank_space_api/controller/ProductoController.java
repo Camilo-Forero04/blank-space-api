@@ -1,5 +1,6 @@
 package com.blank_space_api.controller;
 
+import com.blank_space_api.dto.ProductoDestacadoResponse;
 import com.blank_space_api.dto.ProductoRequest;
 import com.blank_space_api.dto.ProductoResponse;
 import com.blank_space_api.service.ProductoService;
@@ -23,6 +24,12 @@ public class ProductoController {
     @GetMapping
     public ResponseEntity<List<ProductoResponse>> listar() {
         return ResponseEntity.ok(productoService.listarTodos());
+    }
+
+    @GetMapping("/destacados")
+    public ResponseEntity<List<ProductoDestacadoResponse>> listarDestacados(
+            @RequestParam(defaultValue = "3") int limite) {
+        return ResponseEntity.ok(productoService.listarDestacados(limite));
     }
 
     @GetMapping("/{id}")
