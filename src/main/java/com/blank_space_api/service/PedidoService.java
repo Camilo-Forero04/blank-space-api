@@ -24,20 +24,25 @@ import java.util.List;
 @Service
 public class PedidoService {
 
+    private static final BigDecimal COSTO_ENVIO = new BigDecimal("10000.00");
+
     private final PedidoRepository pedidoRepository;
     private final UsuarioRepository usuarioRepository;
     private final DetallePedidoRepository detallePedidoRepository;
+    private final DetallePedidoService detallePedidoService;
 
     public PedidoService(PedidoRepository pedidoRepository,
                          UsuarioRepository usuarioRepository,
-                         DetallePedidoRepository detallePedidoRepository) {
+                         DetallePedidoRepository detallePedidoRepository,
+                         DetallePedidoService detallePedidoService) {
         this.pedidoRepository = pedidoRepository;
         this.usuarioRepository = usuarioRepository;
         this.detallePedidoRepository = detallePedidoRepository;
+        this.detallePedidoService = detallePedidoService;
     }
 
     @Transactional
-    public PedidoResponse crear(PedidoRequest request, String correo) {
+    public PedidoResponse crear(PedidoRequest request, String correo, boolean esAdmin) {
         Usuario usuario = usuarioRepository.findByCorreo(correo)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
@@ -51,9 +56,23 @@ public class PedidoService {
         pedido.setUsuario(usuario);
         pedido.setDetalleEnvio(envio);
         pedido.setEstado(EstadoPedido.PENDIENTE);
-        pedido.setTotal(BigDecimal.ZERO);
+        pedido.setTotal(COSTO_ENVIO);
 
-        return toResponse(pedidoRepository.save(pedido));
+        Pedido guardado = pedidoRepository.save(pedido);
+
+        if (request.items() != null && !request.items().isEmpty()) {
+            for (PedidoRequest.ItemNuevoPedidoRequest item : request.items()) {
+                detallePedidoService.agregarItemAPedido(
+                        guardado,
+                        item.productoVarianteId(),
+                        item.disenioId(),
+                        item.cantidad(),
+                        correo,
+                        esAdmin);
+            }
+        }
+
+        return toResponse(guardado);
     }
 
     @Transactional(readOnly = true)
