@@ -26,8 +26,10 @@ public class PedidoController {
 
     @PostMapping
     public ResponseEntity<PedidoResponse> crear(@Valid @RequestBody PedidoRequest request, Authentication auth) {
+        boolean esAdmin = auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(pedidoService.crear(request, auth.getName()));
+                .body(pedidoService.crear(request, auth.getName(), esAdmin));
     }
 
     @GetMapping("/{id}")
