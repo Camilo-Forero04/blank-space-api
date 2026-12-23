@@ -56,6 +56,12 @@ public class DetallePedidoService {
         ProductoVariante variante = productoVarianteRepository.findById(request.productoVarianteId())
                 .orElseThrow(() -> new ReglaDeNegocioException("La variante de producto no existe"));
 
+        int stockActual = variante.getStock() != null ? variante.getStock() : 0;
+        if (stockActual < request.cantidad()) {
+            throw new ReglaDeNegocioException(
+                    "Stock insuficiente para la variante seleccionada. Disponible: " + stockActual);
+        }
+
         Disenio disenio = null;
         if (request.disenioId() != null) {
             disenio = disenioRepository.findById(request.disenioId())
@@ -74,6 +80,9 @@ public class DetallePedidoService {
         precioUnitario = precioUnitario.setScale(2, RoundingMode.HALF_UP);
 
         BigDecimal subtotal = precioUnitario.multiply(BigDecimal.valueOf(request.cantidad()));
+
+        variante.setStock(stockActual - request.cantidad());
+        productoVarianteRepository.save(variante);
 
         DetallePedido guardado = detallePedidoRepository.save(
                 request.aEntidad(disenio, variante, pedido, precioUnitario));

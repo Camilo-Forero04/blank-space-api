@@ -6,8 +6,10 @@ import com.blank_space_api.dto.PedidoResponse;
 import com.blank_space_api.exceptions.RecursoNoEncontradoException;
 import com.blank_space_api.exceptions.ReglaDeNegocioException;
 import com.blank_space_api.model.DetalleEnvio;
+import com.blank_space_api.model.DetallePedido;
 import com.blank_space_api.model.EstadoPedido;
 import com.blank_space_api.model.Pedido;
+import com.blank_space_api.model.ProductoVariante;
 import com.blank_space_api.model.Usuario;
 import com.blank_space_api.repository.DetallePedidoRepository;
 import com.blank_space_api.repository.PedidoRepository;
@@ -78,6 +80,17 @@ public class PedidoService {
         if (pedido.getEstado() == EstadoPedido.CANCELADO || pedido.getEstado() == EstadoPedido.ENTREGADO) {
             throw new ReglaDeNegocioException(
                     "No se puede modificar un pedido " + pedido.getEstado());
+        }
+
+        if (nuevoEstado == EstadoPedido.CANCELADO) {
+            List<DetallePedido> detalles = detallePedidoRepository.findByPedido_Id(id);
+            for (DetallePedido detalle : detalles) {
+                ProductoVariante variante = detalle.getProductoVariante();
+                if (variante != null) {
+                    int stockActual = variante.getStock() != null ? variante.getStock() : 0;
+                    variante.setStock(stockActual + detalle.getCantidad());
+                }
+            }
         }
 
         pedido.setEstado(nuevoEstado);
